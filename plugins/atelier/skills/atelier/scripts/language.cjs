@@ -99,7 +99,7 @@ function resolve(d, selection, ids, msg, { all = false, unlock } = {}) {
       ok(!S.sourceColor(noun), '文字中的原色和候选不一致，请核对选区');
       found = selection.allowed;
     }
-    if (!selection && !found.length) {
+    if (!selection && !found.length && !S.sourceColor(noun)) {
       const exact = d.layers.filter((l) => l.name && l.name.length >= 2 && noun.includes(l.name));
       if (exact.length === 1) {
         found = [exact[0].id];
@@ -142,6 +142,14 @@ function resolve(d, selection, ids, msg, { all = false, unlock } = {}) {
   ok(new Set(result).size === result.length && result.every((id) => S.pick(d, id)), '对象编号不存在或重复');
   if (result.some((id) => S.pick(d, id).locked && id !== unlock))
     throw Error('目标已锁定。只在明确要改这项时临时解除保护');
+  const side = command.match(
+    /^(?:然后|再)?(?:只)?(?:把|将)?([左右])(?:侧|边)(?:的|那块|那个)?(?=.{0,6}(?:色块|方块|圆形|圆盘|长条|标题|文字))/,
+  );
+  if (side && result.length === 1 && S.pick(d, result[0]).type !== 'image') {
+    const target = S.pick(d, result[0]);
+    ok(side[1] === '右' ? target.x > d.width / 2 : target.x < d.width / 2, '位置与目标不一致，请核对对象');
+    command = command.slice(side[0].length);
+  }
   return { ids: result, command, via };
 }
 // Several independent, unambiguous layer edits may share one version. Never
@@ -153,25 +161,7 @@ function shortcut(d, parts, options = {}) {
   for (const part of parts) {
     const { ids, command } = resolve(d, null, options.ids, part, options);
     if (ids.length !== 1 || ops.some((op) => op.id === ids[0])) return;
-    const layer = S.pick(d, ids[0]);
-    let instruction = command;
-    // Qualifiers must match an actual shape before stripping them from the instruction.
-    const marker = part.match(
-      /^(?:然后|再)?(?:把|将)?([左右])(?:侧|边)(?:的|那块|那个)?([红橙黄绿蓝紫黑白])色?(?:色块|方块|圆形|圆盘|长条)(.+)$/,
-    );
-    if (marker && ['rect', 'circle'].includes(layer.type)) {
-      if (
-        !S.colorMatch(layer.fill, marker[2]) ||
-        (marker[1] === '右' ? layer.x <= d.width / 2 : layer.x >= d.width / 2)
-      )
-        throw Error('原色或位置与目标不一致，请核对对象');
-      instruction = marker[3];
-    }
-    const plan = S.plan(
-      d,
-      { allowed: ids, revision, scope: 'selection', unlock: options.unlock },
-      instruction,
-    );
+    const plan = S.plan(d, { allowed: ids, revision, scope: 'selection', unlock: options.unlock }, command);
     if (parts.length === 1 && plan?.restore != null)
       return { ids, action: 'restore', to: plan.restore + 1 };
     if (!plan?.ops?.length || plan.ops.length !== 1) return;

@@ -417,7 +417,9 @@
   // Only a color immediately qualifying the source noun narrows a target.
   // Generic names accept neighboring shades. Specific swatches remain exact.
   const shapeColor = new RegExp(
-    '(' + colorWords + ')色?的?(?:小方块|方块|方形|长条|色条|长方形|圆形|圆点|圆盘|圆圈|圆球|圆环|圆|横条)',
+    '(' +
+      colorWords +
+      ')色?的?(色块|小方块|方块|方形|长条|色条|长方形|圆形|圆点|圆盘|圆圈|圆球|圆环|圆|横条|标题|文字|文案|题名)',
   );
   function sourceColor(text) {
     const match = text.match(shapeColor);
@@ -472,7 +474,8 @@
     else if (/舞者|人物|人像|衣袖|衬衫|衣服|头发|剪影|舞步|dancer|照片/.test(s))
       list = list.filter((l) => l.type === 'image');
     else if (/背景|底色|纸张|底纸/.test(s)) list = list.filter((l) => l.id === 'paper');
-    else if (/方块|方形|色块|小方|square/i.test(s))
+    else if (/色块/.test(s)) list = list.filter((l) => l.type === 'rect' && l.id !== 'paper');
+    else if (/方块|方形|小方|square/i.test(s))
       list = list.filter((l) => l.type === 'rect' && l.w === l.h && l.id !== 'paper');
     else if (
       /黑圆|圆形|圆圈|圆点|圆盘|圆球|圆心|圆环|大圆|circle/i.test(s) ||
@@ -516,6 +519,16 @@
         /[，。；,、;]?\s*(?:除.+?以外|其余|其他|其它|剩下的|位置|大小|角度|文字|颜色|标题|背景|别的)(?:部分|都|的|保持|一律|也|全部|元素|内容|地方)*(?:不变|不动|别动|不要动|别改|不要改|不改|原样)[。！\s]*$/,
         '',
       );
+    // Resolve a source color before parsing the requested changes. Keep
+    // quoted lettering and explicit destination colors intact.
+    const original = sourceColor(t.split(/[「“『《"']/u)[0]);
+    if (original && layers.every((l) => l.type !== 'image')) {
+      ok(
+        layers.every((l) => colorMatch(l.fill, original)),
+        '原色与目标不一致，请核对对象',
+      );
+      t = t.replace(shapeColor, (_, color, noun) => noun);
+    }
     const update = (fn) => ops.forEach((o, i) => fn(o.set, layers[i]));
     const textMatch = t.match(
       /(?:标题|题名|文字|文案|内容|字样|字|文本)?(?:从[「“《『"'][^」”》』"']+[」”》』"']|[「“《『"'][^」”》』"']+[」”》』"'])?(?:改成|换成|换为|写成|改为|设为|替换为|替换成|变成|写上|叫作)[\s：:]*[「“《『"']([^」”》』"']+)[」”》』"']/,
@@ -806,7 +819,6 @@
     describe,
     pick,
     colorOf,
-    colorMatch,
     colors,
     family,
     numeric,

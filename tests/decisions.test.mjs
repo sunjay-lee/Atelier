@@ -587,3 +587,27 @@ test('普通要图、纯解除约束、隐藏独立层和删除照片内物体�
   assert.equal(call('direct', f.project, '--say', '取消标题，补成背景').route, 'local');
   assert.equal(call('direct', f.project, '--say', '解除色彩限制，保留当前画面。').route, 'record');
 });
+
+test('定位词保留原始色值，单步和复合移动不附带重着色，明确改色仍可执行', () => {
+  const data = JSON.parse(scene);
+  data.layers[1].fill = '#23496a';
+  data.layers[0].fill = '#a22d34';
+  const a = call('create', JSON.stringify(data));
+  const layer = (v, id) => JSON.parse(readFileSync(v.project)).docs[0].layers.find((l) => l.id === id);
+  for (const say of [
+    '蓝色色块向左移 18 像素',
+    '标题改成『远帆』，蓝色色块向左移 18 像素',
+    '把右边那块蓝色色块向左移动 18 像素',
+  ]) {
+    const b = call('direct', a.project, '--say', say, '--apply');
+    assert.deepEqual(layer(b, 'chip'), { ...layer(a, 'chip'), x: 156 }, say);
+  }
+  const c = call('edit', a.project, '--say', '把红色标题向上移 7 像素');
+  assert.deepEqual(layer(c, 'title'), { ...layer(a, 'title'), y: 48 });
+  const renamed = call('edit', a.project, '--say', '把红色标题改成「蓝色标题」');
+  assert.deepEqual(layer(renamed, 'title'), { ...layer(a, 'title'), text: '蓝色标题' });
+  const d = call('edit', a.project, '--say', '把蓝色色块改成钴蓝色');
+  assert.notEqual(layer(d, 'chip').fill, '#23496a');
+  assert.throws(() => call('edit', a.project, '--say', '把红色色块向左移动 18 像素'));
+  assert.throws(() => call('edit', a.project, '--say', '把左边那块蓝色色块向左移动 18 像素'));
+});
