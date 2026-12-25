@@ -54,6 +54,17 @@ codex plugin list
 
 也可在仓库根目录用 `codex plugin marketplace add .` 添加本地来源。启用后开一个新对话，选择 Atelier 或直接描述想做的图。安装到某个 Codex 环境只影响该环境。市场只列出完整版，以免普通聊天版重复触发。
 
+**从固定的旧版本升级**　若先前用 `--ref v0.4.0` 添加过本仓库，直接再添加新标签可能提示市场来源冲突。先用 `codex plugin marketplace list --json` 核实 `atelier-tools` 确实指向 `https://github.com/sunjay-lee/Atelier.git`。仅在这种情况下使用下面的命令移除旧市场登记、注册新标签并重新启用插件。手动导入 ZIP 或复制独立 Skill 的用户无需执行这些命令。
+
+```sh
+codex plugin marketplace remove atelier-tools
+codex plugin marketplace add sunjay-lee/Atelier --ref v0.5.0
+codex plugin add atelier@atelier-tools
+codex plugin list
+```
+
+看到已启用的 `atelier@atelier-tools` 版本为 `0.5.0` 后，在新对话中试问“目前有几个独立艺术方向？请单独列出光影参考”。
+
 ### ChatGPT 网页与手机
 
 在 ChatGPT 网页的「插件」中，如果有「添加 ZIP 文件」，导入上表中对应的**插件 ZIP**。已有手动上传的同名插件时，进入插件详情查看是否提供「上传新版本」。导入后在新对话选择对应插件。GitHub 自动生成的源码包不能当作插件 ZIP 导入。
