@@ -611,3 +611,29 @@ test('定位词保留原始色值，单步和复合移动不附带重着色，�
   assert.throws(() => call('edit', a.project, '--say', '把红色色块向左移动 18 像素'));
   assert.throws(() => call('edit', a.project, '--say', '把左边那块蓝色色块向左移动 18 像素'));
 });
+
+test('同一次索取初图和过去某一步的成图时，历史动作仅用于定位，试用路径不误触生成', () => {
+  const D = require(join(home, 'scripts/decision.cjs'));
+  const d = { layers: [{ type: 'image' }], history: [], future: [] };
+  for (const q of [
+    '给我最初那张原图，再给我换梨后、换风格前的完整图片。当前版不动，不要重新生成。',
+    '请把改成水墨之前那版原图再发我一次。',
+    '请给我旋转前的原文件，以及删除标题后的原尺寸图片。不要画。',
+    '给我上一版换成青梨后的原图。',
+  ]) {
+    const r = D.prepare(q, {}, d);
+    assert.equal(r.route, 'recover', q);
+    assert.equal(r.handoff, undefined);
+    assert.deepEqual(r.styles.queries, []);
+  }
+  assert.equal(D.prepare('先给我原图，再全图换成水墨。', {}, d).route, 'global');
+  assert.equal(D.prepare('只把右边的小橘子换成青梨，保留蓝杯和桌布，发我完整成图。', {}, d).route, 'local');
+  assert.equal(
+    D.prepare(
+      '整幅改成后印象派油画，可以改笔触和色彩。保留上一版的水果、杯把方向和主体位置，别加字。',
+      {},
+      d,
+    ).route,
+    'global',
+  );
+});

@@ -172,7 +172,11 @@ function retrieval(say) {
       /(?:不用|不要|别|无需|不必)(?:再|重新)?(?:生成|画|重画|生图)|(?:生成|画|做)(?:过|好|完)?的|(?:do not|don't) (?:generate|draw|edit)/gi,
       '',
     )
-    .replace(/(?:去掉|移除|改动|换风格).{0,12}(?:后|前)(?=[，。、]|那)/g, '');
+    // Past operations identify a version, not an action to repeat.
+    .replace(
+      /(?:去掉|移除|改动|换风格|重绘|转成|改成|改为|换成|换为|调整|移动|旋转|替换|删除|提亮|调暗)[^，。；、,;]{0,18}?[前后](?=的|那|这|第|原图|原件|[，。、])/g,
+      '',
+    );
   return !/(?:生成|生图|绘制|创作|重绘|重画|画(?:一|个|张|幅|另|出)|做一|改成|转成|改为|转为|换成|换为|调整|移动|旋转|替换|删除|去掉|移除|还原|重做|撤销|提亮|调暗|换风格|\b(?:generate|create|redraw|draw|replace|restyle|edit)\b)/i.test(
     verbs,
   );
