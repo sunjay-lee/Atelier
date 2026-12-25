@@ -6,7 +6,7 @@
 
 Atelier is a conversational art direction and image editing skill for multimodal AI hosts. It includes an optional offline compositor, revision history and original-file recovery.
 
-[下载 v0.4.0](https://github.com/sunjay-lee/Atelier/releases/tag/v0.4.0) · [四轮试用](docs/interaction.md) · [命令参考](plugins/atelier/skills/atelier/references/workflow.md) · [开发与构建](docs/development.md) · [MITNC-1.0](LICENSE)
+[下载 v0.4.0](https://github.com/sunjay-lee/Atelier/releases/tag/v0.4.0) · [SHA256SUMS](https://raw.githubusercontent.com/sunjay-lee/Atelier/ed413217121223873a43c97d0336e583485ba889/v0.4.0/SHA256SUMS) · [四轮试用](docs/interaction.md) · [命令参考](plugins/atelier/skills/atelier/references/workflow.md) · [开发与构建](docs/development.md) · [MITNC-1.0](LICENSE)
 
 ## 从一句话开始
 
@@ -26,9 +26,9 @@ Atelier is a conversational art direction and image editing skill for multimodal
 
 | 使用场景 | 对应入口 | 包含的能力 |
 | --- | --- | --- |
-| Codex，或支持 Agent Plugins 且能执行随包工具的环境 | [完整版插件 ZIP](https://github.com/sunjay-lee/Atelier/releases/download/v0.4.0/Atelier-Plugin-0.4.0.zip) 或下面的插件市场命令 | 艺术指导、宿主生图、工程分层、精确合成、版本和导出 |
-| 普通 ChatGPT 聊天，账号支持个人插件导入时 | [Atelier Chat ZIP](https://github.com/sunjay-lee/Atelier/releases/download/v0.4.0/Atelier-Chat-0.4.0.zip) | 纯文字技能和参考资料，使用聊天原生生图、编辑与下载能力 |
-| 支持 Agent Skills 的工具 | [独立 Skill ZIP](https://github.com/sunjay-lee/Atelier/releases/download/v0.4.0/Atelier-Skill-0.4.0.zip) | 完整 Skill，含可选的本地安装器和离线工具 |
+| Codex，或支持 Agent Plugins 且能执行随包工具的环境 | [完整版插件 ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/ed413217121223873a43c97d0336e583485ba889/v0.4.0/Atelier-Plugin-0.4.0.zip) 或下面的插件市场命令 | 艺术指导、宿主生图、工程分层、精确合成、版本和导出 |
+| 普通 ChatGPT 聊天，账号支持个人插件导入时 | [Atelier Chat ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/ed413217121223873a43c97d0336e583485ba889/v0.4.0/Atelier-Chat-0.4.0.zip) | 纯文字技能和参考资料，使用聊天原生生图、编辑与下载能力 |
+| 支持 Agent Skills 的工具 | [独立 Skill ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/ed413217121223873a43c97d0336e583485ba889/v0.4.0/Atelier-Skill-0.4.0.zip) | 完整 Skill，含可选的本地安装器和离线工具 |
 
 ### Codex 插件市场
 
