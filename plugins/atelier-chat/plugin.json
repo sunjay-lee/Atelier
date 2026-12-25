@@ -1,0 +1,45 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "atelier-chat",
+  "version": "0.4.0",
+  "description": "在 ChatGPT 普通聊天里，用文字和图片创作、局部调整、比较和继续修改。优先使用对话内的原生图像功能。",
+  "author": {
+    "name": "Atelier"
+  },
+  "keywords": [
+    "visual-art",
+    "image-editing",
+    "illustration",
+    "摄影",
+    "插画",
+    "创作",
+    "局部改图",
+    "圈选"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Atelier Chat",
+        "shortDescription": "用对话创作，口述或标记细节来改图",
+        "longDescription": "描述一幅新作，或发图说出想修改的对象与范围。使用当前聊天已有的图像功能，支持口述、手绘标注、多轮修改和不同艺术方向的融合。按需查询 15 个艺术方向与 14 类媒介和实践。无须配置本地软件或独立服务。图片卡片、保存和下载由当前客户端提供。",
+        "developerName": "Atelier",
+        "category": "Creativity",
+        "capabilities": [
+          "艺术指导",
+          "图像创作",
+          "局部编辑"
+        ],
+        "defaultPrompt": [
+          "画一只正在整理羽毛的白鹭，晨雾，手绘和木刻质感，横图，无文字。",
+          "只改我上传的图片中圈出的细节，保持其余部分，并给我完整成图。",
+          "请比较至上主义和构成主义，从创作动机和画面关系谈谈它们怎样融合。"
+        ],
+        "brandColor": "#BA4329",
+        "composerIcon": "./assets/atelier.png",
+        "logo": "./assets/atelier.png"
+      }
+    }
+  },
+  "repository": "https://github.com/sunjay-lee/Atelier",
+  "license": "LicenseRef-MITNC-1.0"
+}

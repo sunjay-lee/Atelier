@@ -1,0 +1,6 @@
+interface:
+  display_name: "Atelier · 图像创作"
+  short_description: "用自然语言或任意圈选创作和修改图像，融合多种风格并保留可编辑图层"
+  default_prompt: "用 Atelier 根据我的描述或标注直接创作和修改图像，保留未指定的部分。"
+policy:
+  allow_implicit_invocation: true

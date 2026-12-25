@@ -1,0 +1,28 @@
+{
+  "name": "atelier-skill",
+  "version": "0.4.0",
+  "private": true,
+  "scripts": {
+    "test": "node tools/test.mjs",
+    "build": "node tools/release.mjs",
+    "doctor": "node plugins/atelier/skills/atelier/scripts/atelier.cjs doctor",
+    "verify:vendor": "node tools/verify-vendor.mjs",
+    "check:schema": "python tools/check-schema.py"
+  },
+  "devDependencies": {
+    "@jsquash/webp": "1.5.0",
+    "@resvg/resvg-wasm": "2.6.2",
+    "jpeg-js": "0.4.4",
+    "prettier": "3.10.3",
+    "yaml": "2.9.1"
+  },
+  "description": "Conversational art direction, layered editing, original-file retention and verified local compositing.",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sunjay-lee/Atelier.git"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  }
+}

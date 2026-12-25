@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.otf binary
+*.png binary
+*.wasm binary
+plugins/atelier/skills/atelier/scripts/vendor/** -text -whitespace linguist-vendored
+plugins/atelier/skills/atelier/assets/coverage.txt -text linguist-generated

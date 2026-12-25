@@ -1,0 +1,8 @@
+interface:
+  display_name: "Atelier Chat"
+  short_description: "口述创作，按位置或手绘标记调整局部，使用聊天中的图像功能"
+  default_prompt: "用 Atelier Chat 按我的描述创作或修改图片，直接展示完整成图。"
+policy:
+  products:
+    - CHAT
+  allow_implicit_invocation: true

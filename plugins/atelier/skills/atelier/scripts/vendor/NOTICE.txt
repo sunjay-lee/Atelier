@@ -1,0 +1,28 @@
+Atelier • third-party software and font notices
+
+@resvg/resvg-wasm 2.6.2
+Copyright (c) 2021-present yisibl.
+MPL 2.0. See MPL-2.0 in this directory.
+The unmodified index.js (named resvg.cjs here) and index_bg.wasm are from the
+published npm package. The corresponding source code, including build files,
+is available under MPL 2.0 at
+https://github.com/yisibl/resvg-js/tree/9ca058462ac529120c8cc84ddcd6fef644cc5406
+https://www.npmjs.com/package/@resvg/resvg-wasm/v/2.6.2
+
+@jsquash/webp 1.5.0, decoder only
+jSquash by Jamie Sinclair, derived from the Squoosh project by Google.
+Apache License 2.0. See Apache-2.0 in this directory.
+https://github.com/jamsinclair/jSquash/tree/8bcd212da8c2be7c9c223e8f222eb3d9574a713b
+The shipped decoder uses libwebp. See libwebp-COPYING.txt for the libwebp
+copyright and license.
+
+Atelier Sans Regular and Bold, Atelier Serif Regular
+Subsetted and renamed from Noto Sans CJK SC 2.004 and Noto Serif CJK SC
+2.003 by removing characters and hinting and retaining common Simplified
+Chinese and Latin coverage. Modified fonts are licensed under SIL OFL 1.1.
+See OFL-1.1 in this directory.
+Copyright 2010-2012 Google Corporation.
+© 2014-2021 Adobe (http://www.adobe.com/).
+© 2017-2024 Adobe (http://www.adobe.com/).
+https://github.com/notofonts/noto-cjk
+
