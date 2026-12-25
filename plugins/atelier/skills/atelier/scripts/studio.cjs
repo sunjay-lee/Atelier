@@ -61,6 +61,7 @@
             reply: textOnly(x?.reply),
             method: textOnly(x?.method, 60),
             ...(x?.guidance != null ? { guidance: C.clean(x.guidance) } : {}),
+            ...(x?.intent != null ? { intent: C.readIntent(x.intent) } : {}),
             ids: Array.isArray(x?.ids) ? x.ids.filter((k) => typeof k === 'string') : [],
           }))
         : [];
@@ -76,6 +77,7 @@
         revision: rev,
         notes: log,
         ...(d.guidance != null ? { guidance: C.clean(d.guidance) } : {}),
+        ...(d.intent != null ? { intent: C.readIntent(d.intent) } : {}),
       };
     });
     m.sel = m.docs.map((d, i) => pick(d, value.sel?.[i])?.id || '');
@@ -127,6 +129,9 @@
   function validateSet(d, a, set) {
     ok(obj(set) && Object.keys(set).length, '修改内容为空');
     const numbers = {
+      w: [1, d.width * 2],
+      h: [1, d.height * 2],
+      r: [1, Math.max(d.width, d.height)],
       x: [0, d.width],
       y: [0, d.height],
       scale: [0.01, 8],
@@ -141,6 +146,9 @@
         [
           'x',
           'y',
+          'w',
+          'h',
+          'r',
           'scale',
           'rotation',
           'opacity',
@@ -156,6 +164,10 @@
       );
       if (['text', 'size', 'spacing', 'family', 'weight'].includes(k))
         ok(a.type === 'text', '只有文字可使用该操作');
+      if (['w', 'h', 'r'].includes(k)) {
+        ok(a.type === (k === 'r' ? 'circle' : 'rect'), '宽高只适用于矩形，半径只适用于圆形');
+        ok(!a.patches?.length, '局部修饰已固定在图层上，请按比例缩放');
+      }
       if (k === 'fill') ok(a.type !== 'image', '请使用圈内着色修改图片');
       if (k === 'text') ok(typeof v === 'string' && v.trim().length && v.length <= 1500, '请提供有效文字');
       if (own(numbers, k))
@@ -570,7 +582,11 @@
       }[old[3]];
       const prior = A.at(d, idx);
       update((s, a) => {
-        for (const f of fields) if (pick(prior, a.id)?.[f] != null) s[f] = pick(prior, a.id)[f];
+        const keys =
+          old[3] === '大小' && !a.patches?.length
+            ? [...fields, ...(a.type === 'rect' ? ['w', 'h'] : a.type === 'circle' ? ['r'] : [])]
+            : fields;
+        for (const f of keys) if (pick(prior, a.id)?.[f] != null) s[f] = pick(prior, a.id)[f];
       });
       return { revision: r.revision, ops };
     }
@@ -580,6 +596,11 @@
         return '';
       });
     };
+    take(/(宽度|高度|半径)(?:改成|改为|调成|调为|设为|为)?(\d+(?:\.\d+)?)(?:像素|px)?/g, (_, k, n) =>
+      update((s, a) => {
+        s[{ 宽度: 'w', 高度: 'h', 半径: 'r' }[k]] = round(Number(n) / (a.scale ?? 1));
+      }),
+    );
     const direction = {
       左: [-1, 0],
       右: [1, 0],
@@ -717,6 +738,9 @@
       f = (n) => Number(n.toFixed(2)),
       names = {
         text: '文字',
+        w: '宽度',
+        h: '高度',
+        r: '半径',
         size: '字号',
         weight: '字重',
         spacing: '字距',
@@ -782,6 +806,7 @@
     describe,
     pick,
     colorOf,
+    colorMatch,
     colors,
     family,
     numeric,

@@ -6,7 +6,14 @@
     { clamp, round, ok } = S;
   const hex = (v) => typeof v === 'string' && /^#[\da-f]{6}$/i.test(v);
   const text = (v, n = 120) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
-  function context(d, r, instruction, prefs, styles = []) {
+  function context(d, r, instruction) {
+    const C = require('./continuity.cjs');
+    const state = C.snapshot(d);
+    const intent = C.details(state).filter(
+      (row) =>
+        C.active(row) &&
+        (row.scope === 'board' || (row.scope === 'layer' && r.allowed.includes(row.target))),
+    );
     const layers = S.active(d, r).map((a) =>
       Object.fromEntries(
         Object.entries(a)
@@ -43,9 +50,8 @@
       scope: r.scope,
       layers,
       history,
-      styles: (prefs?.picked || []).map((i) => styles[i]?.zh).filter(Boolean),
-      preference: text(prefs?.style, 220),
-      guidance: require('./continuity.cjs').current(d),
+      intent,
+      guidance: state.guidance,
       instruction: text(instruction, 900),
     };
   }
@@ -114,6 +120,9 @@
         case 'text':
           s.text = v;
           break;
+        case 'w':
+        case 'h':
+        case 'r':
         case 'spacing':
         case 'size':
         case 'weight':

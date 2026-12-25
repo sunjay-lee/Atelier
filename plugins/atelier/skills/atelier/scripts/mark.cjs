@@ -1,6 +1,7 @@
 'use strict';
 const { createHash } = require('node:crypto');
 const R = require('./render.cjs');
+const C = require('./continuity.cjs');
 const { Studio: S } = globalThis,
   { ok, clamp, round } = S;
 const digest = (d) =>
@@ -68,7 +69,11 @@ function validate(work, sel) {
   ok(sel?.format === 'atelier.selection/1', '选区格式无效');
   const d = boardOf(work, sel.board);
   ok(
-    S.version(d) === sel.revision && digest(d) === sel.base,
+    S.version(d) === sel.revision &&
+      digest(d) === sel.base &&
+      (sel.referenceId === undefined
+        ? !C.snapshot(d).intent
+        : sel.referenceId === C.describe(d, sel.board, sel.base).referenceId),
     '当前画面或版本已经改变，请基于最新预览重新定位',
   );
   ok(Array.isArray(sel.regions) && sel.regions.length && sel.regions.length <= 48, '选区数量无效');
@@ -195,6 +200,7 @@ function candidates(d, g, map) {
 }
 function selection(work, n, geometries, extra = {}) {
   const d = boardOf(work, n),
+    content = digest(d),
     map = surface(d),
     allowed = new Set();
   let ambiguous = false;
@@ -212,7 +218,8 @@ function selection(work, n, geometries, extra = {}) {
     format: 'atelier.selection/1',
     board: n,
     revision: S.version(d),
-    base: digest(d),
+    base: content,
+    referenceId: C.describe(d, n, content).referenceId,
     allowed: [...allowed],
     ambiguous,
     regions: geometries,

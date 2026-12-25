@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "atelier-chat",
-  "version": "0.5.0",
-  "description": "在 ChatGPT 普通聊天里，用文字和图片创作、局部调整、比较和继续修改。优先使用对话内的原生图像功能。",
+  "version": "0.6.0",
+  "description": "试用版。用普通聊天的原生图像能力探索想法、直接创作和修订。根据可见版本保留已确认的内容。",
   "author": {
     "name": "Atelier"
   },
@@ -32,7 +32,7 @@
         "defaultPrompt": [
           "画一只正在整理羽毛的白鹭，晨雾，手绘和木刻质感，横图，无文字。",
           "只改我上传的图片中圈出的细节，保持其余部分，并给我完整成图。",
-          "请比较至上主义和构成主义，从创作动机和画面关系谈谈它们怎样融合。"
+          "我想画清晨开门的书店，还没想好方向。给我几个不同的想法，推荐一个，先不画。"
         ],
         "brandColor": "#BA4329",
         "composerIcon": "./assets/atelier.png",

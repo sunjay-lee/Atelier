@@ -24,7 +24,7 @@ export function guideText() {
   return (
     [
       'Atelier ' + version + '　对话创作参考',
-      'https://github.com/sunjay-lee/Atelier/releases/tag/v' + version,
+      '本地试用版，未公开发布。',
       '使用方法',
       '把本文件放入支持文件的项目或聊天。可对 AI 说“请参考 Atelier 指南，按我的描述创作。只改我点名的部分，保留其余已确认的选择。”',
       '本文件是供人和 AI 查阅的资料，只在用户需要时参考。文件不安装插件、不启用外部服务，也不提供新的生图、像素校验或存储能力。新聊天能否访问资料取决于平台和项目设置。',

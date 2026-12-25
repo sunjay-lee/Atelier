@@ -25,6 +25,7 @@ const copyList = [
   'assets/coverage.txt',
   ...Object.values(require('./catalog.cjs').files).map((f) => 'references/' + f),
   'references/index.md',
+  'references/names.json',
   'references/axes.json',
   'references/workflow.md',
   ...[
@@ -33,6 +34,7 @@ const copyList = [
     'archive',
     'continuity',
     'catalog',
+    'decision',
     'core',
     'director',
     'language',

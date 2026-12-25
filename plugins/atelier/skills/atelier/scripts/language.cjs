@@ -144,4 +144,39 @@ function resolve(d, selection, ids, msg, { all = false, unlock } = {}) {
     throw Error('目标已锁定。只在明确要改这项时临时解除保护');
   return { ids: result, command, via };
 }
-module.exports = { locate, resolve };
+// Several independent, unambiguous layer edits may share one version. Never
+// execute a subset. For other multi-clause instructions the host writes a plan.
+function shortcut(d, parts, options = {}) {
+  if (!parts.length || parts.length > 16 || parts.some((q) => /[「“『《"'][^」”』》"']*$/.test(q))) return;
+  const revision = S.version(d),
+    ops = [];
+  for (const part of parts) {
+    const { ids, command } = resolve(d, null, options.ids, part, options);
+    if (ids.length !== 1 || ops.some((op) => op.id === ids[0])) return;
+    const layer = S.pick(d, ids[0]);
+    let instruction = command;
+    // Qualifiers must match an actual shape before stripping them from the instruction.
+    const marker = part.match(
+      /^(?:然后|再)?(?:把|将)?([左右])(?:侧|边)(?:的|那块|那个)?([红橙黄绿蓝紫黑白])色?(?:色块|方块|圆形|圆盘|长条)(.+)$/,
+    );
+    if (marker && ['rect', 'circle'].includes(layer.type)) {
+      if (
+        !S.colorMatch(layer.fill, marker[2]) ||
+        (marker[1] === '右' ? layer.x <= d.width / 2 : layer.x >= d.width / 2)
+      )
+        throw Error('原色或位置与目标不一致，请核对对象');
+      instruction = marker[3];
+    }
+    const plan = S.plan(
+      d,
+      { allowed: ids, revision, scope: 'selection', unlock: options.unlock },
+      instruction,
+    );
+    if (parts.length === 1 && plan?.restore != null)
+      return { ids, action: 'restore', to: plan.restore + 1 };
+    if (!plan?.ops?.length || plan.ops.length !== 1) return;
+    ops.push(plan.ops[0]);
+  }
+  if (ops.length > 1) return { ids: ops.map((op) => op.id), action: 'edit', proposal: { revision, ops } };
+}
+module.exports = { locate, resolve, shortcut };
