@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "atelier-chat",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "在 ChatGPT 普通聊天里，用文字和图片创作、局部调整、比较和继续修改。优先使用对话内的原生图像功能。",
   "author": {
     "name": "Atelier"
@@ -21,7 +21,7 @@
       "interface": {
         "displayName": "Atelier Chat",
         "shortDescription": "用对话创作，口述或标记细节来改图",
-        "longDescription": "描述一幅新作，或发图说出想修改的对象与范围。使用当前聊天已有的图像功能，支持口述、手绘标注、多轮修改和不同艺术方向的融合。按需查询 15 个艺术方向与 14 类媒介和实践。无须配置本地软件或独立服务。图片卡片、保存和下载由当前客户端提供。",
+        "longDescription": "描述一幅新作，或发图说出想修改的对象与范围。使用当前聊天已有的图像功能，支持口述、手绘标注、多轮修改和不同艺术方向的融合。按需查询 120 个艺术方向与 14 类媒介和实践，可单独指定色彩、构图、光影和情绪。无须配置本地软件或独立服务。图片卡片、保存和下载由当前客户端提供。",
         "developerName": "Atelier",
         "category": "Creativity",
         "capabilities": [

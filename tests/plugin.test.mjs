@@ -58,10 +58,17 @@ test('插件指引无需旧会话和本机服务，当前设备无需配置，�
   assert.match(prompt, /媒介/);
   assert.doesNotMatch(prompt, /\/workspace|localhost|API_KEY/);
 });
-test('技能的两份参考数据在插件中完整一致，命令行能独立运行和读取旧格式测试文件', () => {
+test('技能的目录、分组与四项参考数据在插件中完整一致，命令行能独立运行和读取旧格式测试文件', () => {
   build();
   const folder = join(source, 'skills/atelier');
-  for (const file of ['movements.json', 'practices.json', 'workflow.md']) {
+  for (const file of [
+    'index.md',
+    'axes.json',
+    'movements.json',
+    'practices.json',
+    'workflow.md',
+    ...readdirSync(join(folder, 'references/directions')).map((name) => 'directions/' + name),
+  ]) {
     const rel = join('references', file);
     assert.ok(
       readFileSync(join(folder, rel)).equals(readFileSync(join('plugins/atelier/skills/atelier', rel))),

@@ -73,6 +73,7 @@ function scene(spec, assets = {}) {
       history: [],
       future: [],
       notes: [],
+      ...(v.guidance || spec.guidance ? { guidance: C.clean({ ...spec.guidance, ...v.guidance }) } : {}),
       revision: 0,
     });
   });

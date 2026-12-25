@@ -114,7 +114,7 @@ test('创作计划产生原创分层可编辑画板，配色、作品名和比�
   );
   assert.throws(() => D.compose({ ...idea, objects: ['bad'] }, {}));
 });
-test('内置 15 个方向均有独立出处、研究问题和可检索的别名', () => {
+test('基础组的 15 个方向均有作品出处、研究问题和可检索的别名', () => {
   const list = JSON.parse(readFileSync('plugins/atelier/skills/atelier/references/movements.json'));
   assert.equal(list.length, 15);
   assert.equal(new Set(list.map((x) => x.url)).size, 15);

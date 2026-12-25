@@ -1,13 +1,15 @@
 {
   "name": "atelier-skill",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "scripts": {
     "test": "node tools/test.mjs",
-    "build": "node tools/release.mjs",
+    "build": "node tools/catalog.mjs --check && node tools/release.mjs",
     "doctor": "node plugins/atelier/skills/atelier/scripts/atelier.cjs doctor",
     "verify:vendor": "node tools/verify-vendor.mjs",
-    "check:schema": "python tools/check-schema.py"
+    "check:schema": "python tools/check-schema.py",
+    "catalog": "node tools/catalog.mjs",
+    "check:catalog": "node tools/catalog.mjs --check"
   },
   "devDependencies": {
     "@jsquash/webp": "1.5.0",

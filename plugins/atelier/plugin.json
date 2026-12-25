@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "atelier",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "用对话创作和修改图像。支持口述范围、自由圈选、多种艺术方向、可编辑图层和局部恢复。",
   "author": {
     "name": "Atelier"
@@ -20,7 +20,7 @@
       "interface": {
         "displayName": "Atelier",
         "shortDescription": "一句话创作，口述或圈选改图",
-        "longDescription": "在新对话里直接描述作品，或上传一张图告诉 Atelier 想改哪里。可以用文字、方框、圆或任意轮廓指定范围。支持插画、摄影感图像、角色、场景、抽象艺术与视觉传达，允许指定、融合或自动选择风格。生图与重绘使用当前平台的图像功能。具备文件执行能力时可使用随附工具分层、局部合成、恢复和校验。无需常开电脑或另配生图接口。",
+        "longDescription": "在新对话里直接描述作品，或上传一张图告诉 Atelier 想改哪里。可以用文字、方框、圆或任意轮廓指定范围。支持插画、摄影感图像、角色、场景、抽象艺术与视觉传达，允许指定、融合或自动选择风格。可查 120 个艺术方向与 14 类媒介和实践，分别管理色彩、构图、光影和情绪。生图与重绘使用当前平台的图像功能。具备文件执行能力时可使用随附工具分层、局部合成、恢复和校验。无需常开电脑或另配生图接口。",
         "developerName": "Atelier",
         "category": "Creativity",
         "capabilities": [

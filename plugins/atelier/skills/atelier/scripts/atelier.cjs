@@ -9,18 +9,21 @@ const R = require('./render.cjs'),
   L = require('./language.cjs');
 const { Atelier: A, Studio: S, Director: D } = globalThis;
 const { ok } = S,
-  version = '0.4.0',
+  version = '0.5.0',
+  Catalog = require('./catalog.cjs'),
   Archive = require('./archive.cjs'),
   C = require('./continuity.cjs');
 const help = [
   'Atelier ' + version + ' · 在宿主对话中创作与修改图像',
   'node scripts/atelier.cjs doctor',
-  'node scripts/atelier.cjs styles [关键词]',
+  'node scripts/atelier.cjs styles [关键词] [--group art|practices|分类] [--compact]',
+  'node scripts/atelier.cjs axes [关键词] [--axis color|composition|light|mood] [--compact]',
   'node scripts/atelier.cjs create scene.json [--asset id=local.png] [--out DIR]',
   'node scripts/atelier.cjs import INPUT [--board 1] [--sheet] [--out DIR]',
   'node scripts/atelier.cjs inspect INPUT',
+  'node scripts/atelier.cjs brief INPUT [--board 1] [--to N]',
   'node scripts/atelier.cjs reference INPUT [--board 1] [--out DIR]',
-  '在 preserve、create、import、edit、restore、add 时可用 --keep 和 --style 记录需要延续的内容和视觉方向。',
+  '在 preserve、create、import、edit、restore、add 时可分别用 --keep、--style、--color、--composition、--light、--mood 记录创作意图。省略沿用，空字符串解除该项。',
   '在 edit、restore 中传 --base referenceId 核对当前画面与参考图是否仍匹配。',
   'node scripts/atelier.cjs select INPUT --mark marked.png [--frame x,y,w,h] [--out DIR]',
   'node scripts/atelier.cjs edit INPUT --say "要求" [--mark file | --selection file | --id id] [--scope object|mask]',
@@ -46,8 +49,9 @@ config.feather = { type: 'string' };
 config.pad = { type: 'string' };
 for (const key of [
   'base',
-  'style',
-  'keep',
+  ...C.fields,
+  'group',
+  'axis',
   'out',
   'board',
   'mark',
@@ -394,52 +398,13 @@ async function run(argv) {
   const [command, input, ...extra] = positionals;
   if (!command || o.help || command === 'help') return { help };
   if (o.base !== undefined) ok(['edit', 'restore'].includes(command), '参考图校验只能用于 edit 或 restore');
-  if (o.keep !== undefined || o.style !== undefined)
+  if (C.fields.some((k) => o[k] !== undefined))
     ok(
       ['preserve', 'create', 'import', 'edit', 'restore', 'add'].includes(command),
       '本操作不接受保留内容或视觉方向',
     );
-  if (command === 'styles') {
-    const groups = ['movements', 'practices'];
-    const data = groups.flatMap((group) =>
-      json(path.join(__dirname, '..', 'references', group + '.json')).map((x) => ({ ...x, group })),
-    );
-    const terms = [
-      ...new Set(
-        positionals
-          .slice(1)
-          .join(' ')
-          .trim()
-          .split(/[,，、+×]/)
-          .map((s) => s.trim())
-          .filter(Boolean),
-      ),
-    ];
-    const matches = (x, t) =>
-      [x.zh, x.en, x.tags, x.note, x.era, x.study, x.kind, x.work]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase()
-        .includes(t.toLowerCase());
-    const results = data.filter((x) => !terms.length || terms.some((t) => matches(x, t)));
-    const unmatched = terms.filter((t) => !data.some((x) => matches(x, t)));
-    const counts = Object.fromEntries(groups.map((g) => [g, results.filter((x) => x.group === g).length]));
-    return {
-      count: results.length,
-      counts,
-      unmatched,
-      matches:
-        terms.length && !o.compact
-          ? results
-          : results.map(({ zh, en, note, kind, era, group }) => ({
-              zh,
-              en,
-              note,
-              kind: kind || era,
-              group,
-            })),
-    };
-  }
+  if (command === 'styles' || command === 'axes') return Catalog.lookup(command, positionals.slice(1), o);
+  ok(o.group === undefined && o.axis === undefined, '--group 和 --axis 仅供查询');
   await R.init();
   for (const p of o.font || []) R.addFont(p);
   if (command === 'doctor') {
@@ -466,6 +431,7 @@ async function run(argv) {
       chinese: true,
       scopeAudit: true,
       imageGeneration: 'host',
+      catalog: { ...Catalog.lookup('styles').counts, axes: Catalog.lookup('axes').counts },
     };
   }
   ok(input && !extra.length, '需要一个输入文件或工程目录。使用 help 查看命令');
@@ -478,7 +444,7 @@ async function run(argv) {
   if (command === 'candidates') return Archive.candidates(input, read);
   if (command === 'preserve') {
     ok(
-      Object.keys(o).every((k) => ['out', 'title', 'zip', 'expected-size', 'keep', 'style'].includes(k)),
+      Object.keys(o).every((k) => ['out', 'title', 'zip', 'expected-size', ...C.fields].includes(k)),
       '原件保存仅支持图片文件、名称和新目录及下载校验选项',
     );
     const data = read(input);
@@ -514,6 +480,16 @@ async function run(argv) {
     n = o.board || work.index + 1;
   M.boardOf(work, n);
   if (command === 'inspect') return inspect(work, o.compact);
+  if (command === 'brief') {
+    ok(
+      Object.keys(o).every((k) => ['board', 'to'].includes(k)),
+      '只读创作记录只接受画板和版本',
+    );
+    const d = M.boardOf(work, n);
+    const currentVersion = d.history.length + 1;
+    const version = o.to === undefined ? currentVersion : Number(o.to);
+    return { board: n, currentVersion, version, guidance: C.at(d, version) };
+  }
   if (command === 'reference') {
     ok(
       Object.keys(o).every((k) => ['board', 'out', 'font'].includes(k)),

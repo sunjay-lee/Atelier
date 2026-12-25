@@ -6,14 +6,15 @@
 npm ci --ignore-scripts
 npm run doctor
 npm run verify:vendor
+npm run check:catalog
 npm test
 npm run build
 ```
 
 - `npm ci` 只安装开发依赖。测试会在系统临时目录生成三画板、25 层的坐标与透明度样张，以及旧格式的纯数据容器，结束时移除本次生成的临时目录。不需要用户图片、模型权重或密钥。
 - 只跑一组时可用 `npm test -- continuity mark`。传入的是测试文件名中的关键字。
-- `npm run build` 在 `dist/` 生成 Skill、完整版插件、聊天版插件与 `SHA256SUMS`。同一环境下重复构建应得到相同字节。若同名文件内容不同，先移走原有产物。ZIP 压缩实现可能随 Python 与 zlib 版本变化。
-- 下载 Release 资产后，可在下载目录执行 `sha256sum -c SHA256SUMS`。macOS 使用 `shasum -a 256 -c SHA256SUMS`。Windows 可用 `Get-FileHash -Algorithm SHA256 文件名` 逐一比对。
+- `npm run build` 在 `dist/` 生成 Skill、完整版插件、聊天版插件、单文件参考指南与 `SHA256SUMS`。同一环境下重复构建应得到相同字节。若同名文件内容不同，先移走原有产物。ZIP 压缩实现可能随 Python 与 zlib 版本变化。
+- 下载 Release 正文里列出的三个安装包、参考指南和校验文件后，可在下载目录执行 `sha256sum -c SHA256SUMS`。macOS 使用 `shasum -a 256 -c SHA256SUMS`。Windows 可用 `Get-FileHash -Algorithm SHA256 文件名` 逐一比对。
 
 ## 可选的官方清单校验
 
@@ -28,9 +29,17 @@ python3 tools/check-schema.py path/to/plugin.schema.json
 
 ## 修改艺术参考资料
 
-完整版的 [流派](../plugins/atelier/skills/atelier/references/movements.json) 和 [媒介](../plugins/atelier/skills/atelier/references/practices.json) 分开管理。流派记录作品、出处、观察和可继续研究的问题。媒介记录制作方法和感知经验。中文名、英文名和检索词可以并存。示例用于分析，避免把象征、情绪或特定色彩做成固定搭配。
+编辑[完整版参考目录](../plugins/atelier/skills/atelier/references/)的 JSON 源文件。原有基础方向保存在 `movements.json`，新增分组在 `directions/`。方向条目使用稳定的 `id`、中英文名称、类别或年代、检索词、观察、研究、问题及出处。别名放入 `aliases`，避免同一方向通过不同译名重复计数。给背景资料标清来源，避免照抄原著或上传他人图片。新增组时在 [catalog.cjs](../plugins/atelier/skills/atelier/scripts/catalog.cjs) 中注册，并核对安装包清单。
 
-同步更新 [聊天版参考](../plugins/atelier-chat/skills/studio/references/) 中的信息并运行 `npm test -- chat-plugin director continuity`。有意改变目录数量时，更新清单、文档与断言。发布前确认两个版本的说明没有承诺未经实测的能力。
+`practices.json` 管理媒介与实践，`axes.json` 按色彩、构图、光影和情绪分别管理。单独添加参考词不会新增一个艺术方向。描述应允许自由诠释，避免把题材、象征、情绪或特定色彩做成固定搭配。
+
+```sh
+npm run catalog
+npm run check:catalog
+npm test -- catalog chat-plugin director continuity
+```
+
+`npm run catalog` 生成完整版的索引及[聊天版参考](../plugins/atelier-chat/skills/studio/references/)。请提交所有变更。构建时会再次检查资料是否一致。有意改变目录数量时，同步更新插件说明、文档与测试。离线检查覆盖结构、链接格式、唯一性、检索与版本行为。发布前另行人工复核资料是否支持具体观察，外部链接可能变动。
 
 ## 技术结构
 

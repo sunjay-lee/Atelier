@@ -6,7 +6,7 @@
 
 Atelier is a conversational art direction and image editing skill for multimodal AI hosts. It includes an optional offline compositor, revision history and original-file recovery.
 
-[下载 v0.4.0](https://github.com/sunjay-lee/Atelier/releases/tag/v0.4.0) · [SHA256SUMS](https://raw.githubusercontent.com/sunjay-lee/Atelier/ed413217121223873a43c97d0336e583485ba889/v0.4.0/SHA256SUMS) · [四轮试用](docs/interaction.md) · [命令参考](plugins/atelier/skills/atelier/references/workflow.md) · [开发与构建](docs/development.md) · [MITNC-1.0](LICENSE)
+[下载 v0.5.0](https://github.com/sunjay-lee/Atelier/releases/tag/v0.5.0) · [SHA256SUMS](https://raw.githubusercontent.com/sunjay-lee/Atelier/393c7c63d685b919c13a214c487dd7da091a3643/v0.5.0/SHA256SUMS) · [浏览艺术目录](plugins/atelier-chat/skills/studio/references/index.md) · [四轮试用](docs/interaction.md) · [命令参考](plugins/atelier/skills/atelier/references/workflow.md) · [开发与构建](docs/development.md) · [MITNC-1.0](LICENSE)
 
 ## 从一句话开始
 
@@ -20,22 +20,34 @@ Atelier is a conversational art direction and image editing skill for multimodal
 
 可以用口述、框、圆、任意轮廓或多处不同颜色的标记指示范围。不要求先学图层命令。适用于绘画、插画、摄影感创作、角色、场景、静物、系列图、图标、排版和其他图像创作。
 
+## 艺术方向与四项选择
+
+[120 个艺术方向](plugins/atelier-chat/skills/studio/references/index.md)分 10 组，包括艺术运动、地域传统、审美观念和视觉技法。每个方向有中英文名称、创作观察、研究问题与作品或背景资料链接。另有 [14 类媒介与实践](plugins/atelier-chat/skills/studio/references/practices.md)。可以点名、混合、自定，或交给 AI 选择。
+
+[色彩、构图、光影、情绪](plugins/atelier-chat/skills/studio/references/axes.md)分别管理，各提供 16 个参考词。可以只说一项，也可以完全用自己的话描述。旧版仍可从 [v0.4.0](https://github.com/sunjay-lee/Atelier/releases/tag/v0.4.0) 下载。
+
+> 用青绿山水和新地形摄影的视角画一座水库。保持低饱和，水平展开，光线柔和，气氛克制。画面无文字。
+
+> 只改成右侧逆光，其他三项沿用。把初稿的光影选择也留着。
+
+完整版按画板、版本记录这几项。用户可以要求“只参考第一版的光影，保持现在的构图”。记录用于指导下一轮实际改图。聊天版依据当前会话中的可见版本执行。
+
 ## 安装
 
 按使用环境选一种。已安装旧版时，先确认当前对话调用的插件名和来源，避免同时启用多个同名副本。
 
 | 使用场景 | 对应入口 | 包含的能力 |
 | --- | --- | --- |
-| Codex，或支持 Agent Plugins 且能执行随包工具的环境 | [完整版插件 ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/ed413217121223873a43c97d0336e583485ba889/v0.4.0/Atelier-Plugin-0.4.0.zip) 或下面的插件市场命令 | 艺术指导、宿主生图、工程分层、精确合成、版本和导出 |
-| 普通 ChatGPT 聊天，账号支持个人插件导入时 | [Atelier Chat ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/ed413217121223873a43c97d0336e583485ba889/v0.4.0/Atelier-Chat-0.4.0.zip) | 纯文字技能和参考资料，使用聊天原生生图、编辑与下载能力 |
-| 支持 Agent Skills 的工具 | [独立 Skill ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/ed413217121223873a43c97d0336e583485ba889/v0.4.0/Atelier-Skill-0.4.0.zip) | 完整 Skill，含可选的本地安装器和离线工具 |
+| Codex，或支持 Agent Plugins 且能执行随包工具的环境 | [完整版插件 ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/393c7c63d685b919c13a214c487dd7da091a3643/v0.5.0/Atelier-Plugin-0.5.0.zip) 或下面的插件市场命令 | 艺术指导、宿主生图、工程分层、精确合成、版本和导出 |
+| 普通 ChatGPT 聊天，账号支持个人插件导入时 | [Atelier Chat ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/393c7c63d685b919c13a214c487dd7da091a3643/v0.5.0/Atelier-Chat-0.5.0.zip) | 纯文字技能和参考资料，使用聊天原生生图、编辑与下载能力 |
+| 支持 Agent Skills 的工具 | [独立 Skill ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/393c7c63d685b919c13a214c487dd7da091a3643/v0.5.0/Atelier-Skill-0.5.0.zip) | 完整 Skill，含可选的本地安装器和离线工具 |
 
 ### Codex 插件市场
 
 支持插件市场命令的 Codex CLI 可直接从此仓库安装。
 
 ```sh
-codex plugin marketplace add sunjay-lee/Atelier --ref v0.4.0
+codex plugin marketplace add sunjay-lee/Atelier --ref v0.5.0
 codex plugin add atelier@atelier-tools
 codex plugin list
 ```
@@ -47,6 +59,14 @@ codex plugin list
 在 ChatGPT 网页的「插件」中，如果有「添加 ZIP 文件」，导入上表中对应的**插件 ZIP**。已有手动上传的同名插件时，进入插件详情查看是否提供「上传新版本」。导入后在新对话选择对应插件。GitHub 自动生成的源码包不能当作插件 ZIP 导入。
 
 个人插件导入的是副本，GitHub 发布不会自动更新副本。可用入口取决于账号、工作区、客户端和对话模式。手机上是否能看到插件、生成结果能否自动进入图库，都由平台决定。详见 [ChatGPT 插件说明](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) 和 [Codex 插件打包文档](https://developers.openai.com/plugins/build/plugins)。
+
+### 没有插件入口时
+
+可下载[单文件创作指南 TXT](https://raw.githubusercontent.com/sunjay-lee/Atelier/393c7c63d685b919c13a214c487dd7da091a3643/v0.5.0/Atelier-Guide-0.5.0.txt)。在支持文件的项目里添加这份资料，或直接附在对话中。它包含聊天版的工作方法、120 个艺术方向、14 类实践和四项参考。若在网页上直接看到文本，可用浏览器的保存功能保留为 TXT。
+
+> 请参考项目里的 Atelier 指南，比较侘寂和新地形摄影。只讨论创作思路，先不用画。
+
+这份资料不安装插件。项目外的新对话不一定能读取它，实际生图与改图依赖平台能力。
 
 ### 独立 Skill
 
@@ -62,7 +82,7 @@ node atelier/scripts/install.cjs codex --check
 
 ## 工作方式
 
-- **创作方向**　提供 [15 个艺术流派及设计方向](plugins/atelier-chat/skills/studio/references/movements.md) 与 [14 类媒介和实践](plugins/atelier-chat/skills/studio/references/practices.md)。可以混合、自选或使用库外方向。流派资料帮助理解艺术判断，不为题材绑定固定图形、隐喻或配色。
+- **艺术指导**　从各方向关心的问题和制作方法出发，不为题材绑定固定图形、隐喻或配色。
 - **生成与修改**　宿主负责理解图像、生成和补绘。完整版自带的 Node.js 工具负责处理文件与像素，运行时无需下载模型、启动常驻服务、安装 npm 包或配置另一套生图密钥。宿主的图像功能可能有自己的费用和额度。
 - **分层与定位**　可以从一开始分开制作主体、背景和文字。单张照片导入后先是一层。原图中被遮住的部分需要补绘。批注只用来定位，合成使用干净原图。
 - **范围与版本**　严格蒙版和对象移动分别审计。前者检查蒙版外的 RGBA 像素，后者检查对象新旧位置并集之外的像素。只有实际执行并通过校验时才可报告零变化。参考图的版本校验能识别错用旧工程，语义是否正确仍要看成图。

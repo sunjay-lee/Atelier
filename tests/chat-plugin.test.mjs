@@ -1,3 +1,5 @@
+import { guideText, guideName } from '../tools/guide.mjs';
+import catalog from '../plugins/atelier/skills/atelier/scripts/catalog.cjs';
 import { python } from '../tools/python.mjs';
 import { fixture } from './support.mjs';
 import { test } from 'node:test';
@@ -37,16 +39,33 @@ test('使用 CHAT 兼容声明，保留从普通聊天隐式使用的许可，�
     assert.ok(contents.includes(term), term);
   assert.deepEqual(readdirSync(skill).sort(), ['SKILL.md', 'agents', 'references']);
 });
-test('保留 15 个艺术方向、14 类媒介，参考可在纯聊天读取', () => {
-  for (const [id, n] of [
-    ['movements', 15],
-    ['practices', 14],
-  ]) {
-    const text = read(join(skill, 'references', id + '.md'));
-    const items = json('plugins/atelier/skills/atelier/references/' + id + '.json');
-    assert.equal(items.length, n);
-    for (const item of items)
-      assert.ok(text.includes(item.zh) && text.includes(item.en) && text.includes(item.note));
+test('普通聊天版与完整版的 120 个艺术方向、14 类实践和四项参考一致', () => {
+  const result = JSON.parse(
+    execFileSync(process.execPath, ['tools/catalog.mjs', '--check'], { encoding: 'utf8' }),
+  );
+  assert.deepEqual(result, {
+    directions: 120,
+    practices: 14,
+    axes: { color: 16, composition: 16, light: 16, mood: 16 },
+    checked: true,
+  });
+  const index = read(join(skill, 'references/index.md'));
+  for (const name of [
+    '风格派',
+    '梦核',
+    '青绿山水',
+    '新地形摄影',
+    '低饱和',
+    '逆光',
+    '宁静',
+    '多视点',
+    '图标与独立素材',
+  ])
+    assert.ok(index.includes(name), name);
+  for (const file of [join(skill, 'SKILL.md'), 'plugins/atelier/skills/atelier/SKILL.md']) {
+    const doc = read(file);
+    for (const term of ['references/index.md', '120', '14', '色彩', '构图', '光影', '情绪'])
+      assert.ok(doc.includes(term), term);
   }
 });
 test('导入包只有文字和图标，不含用户图、脚本、模型或可执行文件', () => {
@@ -68,11 +87,37 @@ test('导入包只有文字和图标，不含用户图、脚本、模型或可�
       'assets/atelier.png',
       'skills/studio/SKILL.md',
       'skills/studio/agents/openai.yaml',
-      'skills/studio/references/movements.md',
-      'skills/studio/references/practices.md',
+      ...[
+        'index',
+        'axes',
+        'movements',
+        'painting',
+        'modern',
+        'east-asia',
+        'world',
+        'animation',
+        'digital',
+        'internet',
+        'photo',
+        'design',
+        'practices',
+      ].map((g) => 'skills/studio/references/' + g + '.md'),
     ].sort(),
   );
   run('-m', 'zipfile', '-e', archive, join(root, 'extract'));
   for (const name of listing)
     assert.ok(readFileSync(join(root, 'extract', name)).equals(readFileSync(join(source, name))), name);
+});
+
+test('单文件指南无需本地路径，包含完整的参考资料和许可，能离线查阅', () => {
+  const guide = guideText();
+  assert.equal(guide, guideText());
+  assert.equal(guideName, 'Atelier-Guide-' + json('package.json').version + '.txt');
+  assert.doesNotMatch(guide, /references\/|\.md\)|\.cjs|\.html\)|\/workspace\/|---\nname:/);
+  assert.match(guide, /不安装插件/);
+  assert.ok(guide.endsWith(read('LICENSE').trim() + '\n'));
+  for (const item of [...catalog.sections(), ...catalog.controls()]) {
+    for (const value of [item.zh, item.en, item.note, item.study, item.url, item.question].filter(Boolean))
+      assert.ok(guide.includes(value), item.zh);
+  }
 });

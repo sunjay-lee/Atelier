@@ -79,6 +79,7 @@
       };
     });
     m.sel = m.docs.map((d, i) => pick(d, value.sel?.[i])?.id || '');
+    // Numeric picks belong to the original fifteen-entry format. New directions use text.
     m.inspiration = {
       picked: (Array.isArray(value.inspiration?.picked)
         ? [...new Set(value.inspiration.picked)]

@@ -37,10 +37,10 @@ function sample(name, fill, withSpot = false, w = 192, h = 128) {
 }
 test('查询区分流派、媒介和库外方向，融合检索不产生伪条目', () => {
   const all = call('styles');
-  assert.equal(all.count, 29);
-  assert.deepEqual(all.counts, { movements: 15, practices: 14 });
+  assert.equal(all.count, 134);
+  assert.deepEqual(all.counts, { directions: 120, practices: 14 });
   const query = call('styles', '构成主义 × 水墨 × 自定方向42');
-  assert.deepEqual(query.counts, { movements: 1, practices: 1 });
+  assert.deepEqual(query.counts, { directions: 1, practices: 1 });
   assert.deepEqual(query.unmatched, ['自定方向42']);
   assert.deepEqual(
     query.matches.map((t) => t.group),
@@ -190,4 +190,115 @@ test('明确的原色限定对象，选区与描述冲突停止，替换色不�
   assert.throws(() => O.edit(test, { selection: wrong, say: '把红方块改成黄色' }), /不一致/);
   assert.throws(() => O.edit(test, { selection: wrong, say: '把黑方块改成黄色' }), /不一致/);
   assert.throws(() => O.edit(test, { selection: wrong, say: '变成一只蓝色的鸟' }));
+});
+
+test('独立调整光影和情绪，撤销、重做与历史记录保持各项互不覆盖', () => {
+  const input = sample('settings', '#7f846c');
+  const original = call(
+    'preserve',
+    input,
+    '--keep',
+    '两棵树',
+    '--style',
+    '宋代院体画 × 库外方向',
+    '--color',
+    '冷灰色域',
+    '--composition',
+    '保留山坡的弧线',
+    '--light',
+    '侧光',
+    '--mood',
+    '既期待又忐忑',
+  );
+  const before = {
+    keep: '两棵树',
+    style: '宋代院体画 × 库外方向',
+    color: '冷灰色域',
+    composition: '保留山坡的弧线',
+    light: '侧光',
+    mood: '既期待又忐忑',
+  };
+  assert.deepEqual(original.guidance, before);
+  assert.ok(bytes(input).equals(bytes(original.original)));
+  const next = call(
+    'edit',
+    original.project,
+    '--base',
+    original.referenceId,
+    '--effect',
+    'light:8',
+    '--light',
+    '清晨的柔光',
+  );
+  assert.deepEqual(next.guidance, { ...before, light: '清晨的柔光' });
+  const third = call('edit', next.project, '--effect', 'light:4', '--mood', '');
+  const expected = { ...next.guidance };
+  delete expected.mood;
+  assert.deepEqual(third.guidance, expected);
+  const snap = bytes(third.project);
+  const saved = call('brief', third.project, '--to', '1');
+  assert.deepEqual(saved, { board: 1, version: 1, currentVersion: 3, guidance: before });
+  assert.deepEqual(call('brief', third.project).guidance, expected);
+  assert.ok(bytes(third.project).equals(snap));
+  assert.deepEqual(call('reference', third.project).guidance, expected);
+  const back = call('undo', third.project);
+  assert.deepEqual(back.guidance, next.guidance);
+  assert.deepEqual(call('brief', back.project, '--to', '3').guidance, expected);
+  assert.deepEqual(call('redo', back.project).guidance, expected);
+  const branch = call('edit', back.project, '--effect', 'light:-8', '--light', saved.guidance.light);
+  assert.deepEqual(branch.guidance, before);
+  assert.deepEqual(call('brief', branch.project, '--to', '3').guidance, before);
+  assert.throws(() => call('brief', branch.project, '--to', '4'), /版本/);
+  assert.throws(() => call('brief', branch.project, '--to', '0'), /版本/);
+  assert.throws(() => call('brief', branch.project, '--out', 'forbidden'), /只读/);
+  assert.throws(() => call('inspect', branch.project, '--mood', '宁静'), /视觉方向/);
+  assert.throws(() => call('preserve', input, '--color', '外'.repeat(481)), /480/);
+});
+
+test('四项创作描述都参与参考版本核对，记录本身不修改图像', () => {
+  const input = sample('axis-version', '#5492ac');
+  const first = call('preserve', input);
+  for (const field of ['color', 'composition', 'light', 'mood']) {
+    const a = call('import', first.project, '--' + field, '自定义说明');
+    assert.deepEqual(a.guidance, { [field]: '自定义说明' });
+    assert.equal(a.version, first.version);
+    assert.ok(bytes(a.proof).equals(bytes(first.proof)));
+    assert.notEqual(a.referenceId, first.referenceId);
+    assert.throws(
+      () => call('edit', a.project, '--effect', 'light:2', '--base', first.referenceId),
+      /参考图/,
+    );
+  }
+});
+
+test('多画板创作能共享基础描述，各画板可分别改动，旧版工程仍可读取', () => {
+  const work = call(
+    'create',
+    JSON.stringify({
+      width: 200,
+      height: 120,
+      guidance: { style: '梦核', color: '浅紫', light: '逆光' },
+      boards: [
+        { name: 'A', layers: [] },
+        { name: 'B', layers: [], guidance: { color: '湖绿', light: '', mood: '克制' } },
+      ],
+    }),
+  );
+  const a = call('brief', work.project, '--board', '1').guidance;
+  const b = call('brief', work.project, '--board', '2').guidance;
+  assert.deepEqual(a, { style: '梦核', color: '浅紫', light: '逆光' });
+  assert.deepEqual(b, { style: '梦核', color: '湖绿', mood: '克制' });
+  const next = call(
+    'add',
+    work.project,
+    '--board',
+    '2',
+    '--layers',
+    '[{"id":"x","type":"circle","r":10,"x":100,"y":45}]',
+    '--composition',
+    '斜向',
+  );
+  assert.deepEqual(next.guidance, { ...b, composition: '斜向' });
+  assert.deepEqual(call('brief', next.project, '--board', '1').guidance, a);
+  assert.deepEqual(call('brief', fixture('input/legacy.html')).guidance, {});
 });

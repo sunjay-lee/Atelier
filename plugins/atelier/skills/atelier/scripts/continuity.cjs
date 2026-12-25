@@ -3,7 +3,8 @@
 // Each board has a starting brief and a snapshot on each subsequent edit.
 // Neither the brief nor a note is an instruction to execute.
 const { createHash } = require('node:crypto');
-const limits = { keep: 900, style: 480 };
+const limits = { keep: 900, style: 480, color: 480, composition: 480, light: 480, mood: 480 };
+const fields = Object.keys(limits);
 function clean(value) {
   const out = {};
   for (const [field, max] of Object.entries(limits)) {
@@ -14,14 +15,19 @@ function clean(value) {
   }
   return out;
 }
-function current(d) {
-  for (let n = d.history.length - 1; n >= 0; n--) {
+function at(d, version) {
+  if (!Number.isSafeInteger(version) || version < 1 || version > d.history.length + d.future.length + 1)
+    throw new Error('工程里没有这个版本');
+  for (let n = version - 2; n >= 0; n--) {
     if (d.notes?.[n]?.guidance != null) return clean(d.notes[n].guidance);
   }
   return clean(d.guidance);
 }
+function current(d) {
+  return at(d, d.history.length + 1);
+}
 function update(d, options) {
-  if (options.keep === undefined && options.style === undefined) return;
+  if (!fields.some((key) => options[key] !== undefined)) return;
   const next = current(d);
   for (const [field, max] of Object.entries(limits)) {
     if (options[field] === undefined) continue;
@@ -47,4 +53,4 @@ function describe(d, board, contentDigest) {
     .digest('hex');
   return { board, version, revision, guidance, referenceId: id };
 }
-module.exports = { clean, current, update, describe };
+module.exports = { fields, clean, at, current, update, describe };

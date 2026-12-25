@@ -45,6 +45,7 @@
       history,
       styles: (prefs?.picked || []).map((i) => styles[i]?.zh).filter(Boolean),
       preference: text(prefs?.style, 220),
+      guidance: require('./continuity.cjs').current(d),
       instruction: text(instruction, 900),
     };
   }

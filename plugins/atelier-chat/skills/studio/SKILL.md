@@ -1,6 +1,6 @@
 ---
 name: studio
-description: Use when a user asks for visual art, a style comparison, image generation, a targeted change described in words or annotations, or to save, download or revisit a previous image. 用于 Atelier Chat、口述创作、插画、原画、摄影、设计、多风格融合、画圈或框选改图、多轮修改、保存原图和补发下载。
+description: Use when a user asks for visual art, a style comparison, image generation, a targeted change described in words or annotations, or to save, download or revisit a previous image. 用于 Atelier Chat、口述创作、插画、原画、摄影、设计、风格查询与融合、独立调整色彩、构图、光影、情绪、画圈或框选改图、多轮修改、保存原图和补发下载。
 ---
 
 # Atelier Chat
@@ -9,11 +9,17 @@ description: Use when a user asks for visual art, a style comparison, image gene
 
 ## 查询
 
-问内置方向时，按需查下面两份目录，分开列艺术流派及设计方向、媒介及实践。只问目录就简答。比较或融合时讲本次创作的理由，不把某件作品的色彩和图形变成流派公式。可以使用库外方向，说明哪些是用户自定或临时建议。
+先查[创作目录](references/index.md)。10 组共 120 个艺术方向，另有 14 类媒介与实践。目录另列色彩、构图、光影和情绪，每项 16 个参考词。别名和参考词不增加艺术方向总数。仅咨询时按组简答，要求完整目录再展开。按主题读取对应分组，比较时可引用研究与来源，说明本次创作的取舍。目录外的输入同样可用。
 
 ## 新作
 
-从主题、观看感受和用途判断画幅与媒介。可以遵循用户指定的风格，混合多个方向，或根据描述自选。根据需要阅读[艺术运动与作品](references/movements.md)和[媒介与实践](references/practices.md)。用户自定义的方向同样有效。知识用于作出当次创作判断，不给颜色、形状或隐喻固定含义。没有文字需求时避免擅加标题、署名或海报版式。
+从主题、观看感受和用途判断画幅与媒介。可以遵循用户指定的风格，混合多个方向，或根据描述自选。融合时考虑各方向怎样共同处理当前作品的空间、观看、材料或时间。资料里的研究问题用于启发，不用转成问卷。知识用于作出当次创作判断，不给颜色、形状或隐喻固定含义。没有文字需求时避免擅加标题、署名或海报版式。
+
+## 分别调整画面
+
+按需查[色彩、构图、光影和情绪](references/axes.md)。四项互相独立，均可自定义。新作未指定时根据本次意图自行判断。用户不需要选满四项。不要从情绪推定固定配色，也不要从运动名称推定构图。
+
+在当前可见对话中区分各版画面、已确认内容、方向和四项选择。用户说“改成柔光”时延续原来的色彩、构图和情绪。用户说“只用第一版的光”时以当前版为底图，首版仅参考光影。用户取消一项限制时仅解除该项。逐项看成图确认，不要把文字记录当成改图结果。无法调取旧版时如实说明。
 
 ## 修改
 

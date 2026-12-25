@@ -1,6 +1,6 @@
 ---
 name: atelier
-description: Use when a user requests a style lookup, art direction, original visual art, a layered image, a targeted revision from words or a marked-up image, a previous detail restored, or a full-resolution original image saved or recovered. 适用于 Atelier、绘画、摄影创作、插画、角色与场景、概念设计、平面设计、多风格融合、口述改图、框选或圈选重绘、分层排版、多轮修改、原图保存、补发下载及找回原件。
+description: Use when a user requests a style lookup, art direction, original visual art, a layered image, a targeted revision from words or a marked-up image, a previous detail restored, or a full-resolution original image saved or recovered. 适用于 Atelier、绘画、摄影创作、插画、角色与场景、概念设计、平面设计、风格查询、融合和独立调整色彩、构图、光影、情绪、口述改图、框选或圈选重绘、分层排版、多轮修改、原图保存、补发下载及找回原件。
 ---
 
 # Atelier · 图像创作
@@ -34,11 +34,12 @@ description: Use when a user requests a style lookup, art direction, original vi
 
 ## 查询与创作
 
-用户问“有哪些”时先查实际目录，按艺术流派与设计方向、媒介与实践分开简答。只问目录就到这里。按需展开作品、出处或比较。检索未命中仍可自由创作，明确区分库外输入和已收录资料。参考作品的配色和构图是个案，不规定某个流派必须使用它们。建议融合时，说明为什么适合本次作品，允许多种解释。
+询问内置方向时，查[创作目录](references/index.md)。10 组共 120 个艺术方向，另有 14 类媒介与实践，两类分开统计。默认按组简答，要求完整列表时再逐条展开。尊重历史流派、审美概念、技法和当代视觉文化的差异。比较时可结合资料里的研究问题与出处，分清资料事实和对本次作品的判断。仅查询时无需生图。
 
 从内容、感受与用途出发，自主选择媒介、画幅、视觉关系与分层粒度。尊重明确限制。文字、网格、配色、意象和风格数量都由作品决定。不要把以往创作里的图形与隐喻绑定成通用规则。
 
-- 可指定、混合、自选或超出内置方向。按需查 [流派与作品](references/movements.json)、[媒介和实践](references/practices.json) 或运行 `node scripts/atelier.cjs styles "水墨,构成主义"`。艺术史参考用于理解和追问，避免照搬范例。
+- 用户可指定、混合或自创方向，也可交给你自行选择。可运行 `node scripts/atelier.cjs styles "青绿山水 × 新地形摄影 × 水墨"`。读命中条目的观察与研究，未命中词按用户原意保留。结合题材思考各方向如何共同处理空间、时间、材料或观看经验，避免照搬单件作品。研究问题用于启发，不必转问用户。
+- [色彩、构图、光影、情绪](references/axes.json)分别管理。可用 `node scripts/atelier.cjs axes "冷灰、斜向、逆光、克制"`。每项有 16 个参考词，均支持自由描述。新作没指定的部分可按意图自选，无需填表。用户只说“换成柔光”时保持已确认的色彩、构图、情绪与方向，检查实际回图。不要从情绪自动推定配色，也不要给风格预设构图。
 - 绘画、插画、摄影感影像、角色、场景等，优先在当前宿主直接生成图像或透明素材。无需用户打理图层。先出原作，再将预计会改的主体、背景、文字或局部独立保存。在有分层价值时用 [工程工具](references/workflow.md) 的 `import` 或 `create` 建工程。平面作品和可计算造型可直接建矢量层。
 - 不添加用户未要求且与创作无关的标题、边框、署名或海报式版面。保留原始素材。平面图未显露的部分需要补绘，不能声称无损找回。
 
@@ -52,7 +53,7 @@ description: Use when a user requests a style lookup, art direction, original vi
 | 框、圆、任意轮廓、多处或不同笔色 | 用 `select --mark` 对齐原稿，查看返回的候选、标注预览与蒙版。标记只用于定位，始终使用无标记原稿重绘。 |
 | 标记与背景融在一起、没闭合、截图含边框 | 结合文字和视觉判断，用 `--frame`、`--polygon` 等重定位。有多个合理目标且会导致不同结果时，给出简短的具名选择。可直接用文字回复。 |
 
-修改后再换风格时，分开考虑前一版已确定的内容和这一次可变的视觉关系。沿用画幅、保留项、已确认的文字和删改结果，用户的新要求优先。整幅换风格通常不沿用旧选区，只有用户仍限定局部时，才在当前版重新定位。使用工程时，先用 `reference` 取当前干净画面和版本标识，回图时用 `--base` 核对。按需把当次有效的保留项与方向填入 `--keep` 和 `--style`。这些记录由你维护，不要求用户填写。逐项复看实际成图，语义是否保留要靠看图确认。
+修改后再换风格时，分开考虑前一版已确定的内容和这一次可变的视觉关系。沿用画幅、保留项、已确认的文字和删改结果，用户的新要求优先。整幅换风格通常不沿用旧选区，只有用户仍限定局部时，才在当前版重新定位。使用工程时，先用 `reference` 取当前干净画面和版本标识，回图时用 `--base` 核对。按需用 `--keep` 和 `--style` 记录保留项与方向。用 `--color`、`--composition`、`--light`、`--mood` 分别记录四项选择。只更新有改动的项，用户取消的单项用空字符串清除。用 `brief INPUT --to N` 只读查询旧版。若只恢复某一项，基于当前画面取旧版该项作参考，保留之后的其他修改。记录由你维护，描述本身不会处理像素。需实际修改并目视复核结果。
 
 圈选有时指整个对象，有时指严格的像素边界。移动、旋转、改字等通常针对对象。提到“只改这里、圈外不动”时，按实际边界裁合。若目标移动必然越过用户指定的硬边界，先澄清取舍。
 

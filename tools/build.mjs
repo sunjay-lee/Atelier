@@ -1,3 +1,4 @@
+import catalog from '../plugins/atelier/skills/atelier/scripts/catalog.cjs';
 import { python } from './python.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve, join } from 'node:path';
@@ -41,8 +42,9 @@ export function build(kind, dest) {
       ...common,
       'skills/studio/SKILL.md',
       'skills/studio/agents/openai.yaml',
-      'skills/studio/references/movements.md',
-      'skills/studio/references/practices.md',
+      ...[...Object.keys(catalog.groups), 'axes', 'index'].map(
+        (name) => 'skills/studio/references/' + name + '.md',
+      ),
     ],
   }[kind];
   execFileSync(python, [join(root, 'tools', 'pack.py'), kind, source, archive, ...members.sort()], {

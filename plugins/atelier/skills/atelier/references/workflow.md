@@ -15,7 +15,11 @@
 
 ```sh
 node scripts/atelier.cjs doctor
-node scripts/atelier.cjs styles "水墨,构成主义"
+node scripts/atelier.cjs styles "青绿山水 × 新地形摄影 × 水墨"
+node scripts/atelier.cjs styles --group art --compact
+node scripts/atelier.cjs styles --group animation
+node scripts/atelier.cjs axes "冷灰,留白,逆光,克制"
+node scripts/atelier.cjs axes --axis light
 node scripts/atelier.cjs import original.png --out first
 node scripts/atelier.cjs inspect first
 ```
@@ -24,16 +28,27 @@ node scripts/atelier.cjs inspect first
 
 每个新工程或修改结果包含 `proof.png`、`work.atelier.json` 和 `report.json`。组合图加 `--sheet`，修改前后并排预览加 `--compare`。对话中直接展示完整画板，跨轮次传递工程。无需 HTML 或浏览器。
 
+### 选择参考和分别记录四项要求
+
+[创作目录](index.md)列出 10 组共 120 个艺术方向和 14 类媒介与实践。查 `styles` 看 `counts.directions` 和 `counts.practices`。用 `--group art` 查全部艺术方向，`--group practices` 只查媒介，也可填目录中的单组名称或代号。查 `axes` 用 `--axis color|composition|light|mood` 或对应中文名分别检索，四项各 16 个参考词。这些参考词不限定用户的自由输入。
+
+组合查询用 `×`、逗号或加号分隔。先查确切名称与别名，其次查相关关键词和研究资料，重复命中同一条目只返回一次。有关键词时默认返回完整资料，`--compact` 只读概要。未命中的 `unmatched` 按用户原意处理。检索范围受分组限制，跨组时取消筛选。
+
+每轮把已有的内容要求记在 `--keep`，把表现方向记在 `--style`。可独立传入下面四项中的任意几项。只提供发生变化的字段，未提供的沿用上一版。显式传空字符串可清除单项。说明是给宿主生成或修改时参考的，只有实际合成或回图才会改变像素。用户不用填表。避免记录对话原文、身份和其他无关信息。当前用户的新要求优先。
+
+| 项目 | 参数 | 本次可以怎样描述 |
+| --- | --- | --- |
+| 色彩 | `--color` | 冷灰中保留屋瓦的旧红 |
+| 构图 | `--composition` | 沿用现有地平线，前景只留一段栏杆 |
+| 光影 | `--light` | 从左后方来的柔光 |
+| 情绪 | `--mood` | 刚放松下来，仍有一点迟疑 |
+
 ### 从当前版继续创作
-
-查询 `styles` 返回真实匹配数、分类计数 `counts.movements` 与 `counts.practices`、未命中的词 `unmatched`。可用 `×`、逗号或加号分开多个关键词。子串检索命中某一条目的别名或说明，不等于另有一个独立条目。未命中可以按用户描述自由发挥。
-
-每轮将已确定而需要延续的画面内容简记在 `--keep`，将视觉方向简记在 `--style`。两者均可省略。更新一个字段时给出这个字段当下的完整内容，另一个字段会保留。用空字符串清除已取消的要求。无需记下用户身份、对话原文或无关背景。只把记录当创作素材，当前用户的新要求优先。画板之间独立。
 
 例如，宿主已经取得 `scene.png`。用户第一轮想做横幅，第二轮希望移除近处物体，第三轮想换整体风格。令宿主从最新的干净成图进行视觉修改。假设 `filled.png` 是修复用整幅回图，`restyled.png` 是基于第二版的新图。坐标和文字都只为演示。工具不执行这两次生成。
 
 ```sh
-node scripts/atelier.cjs preserve scene.png --keep "横幅，两座灯塔" --style "水粉" --out v1
+node scripts/atelier.cjs preserve scene.png --keep "横幅，两座灯塔" --style "水粉" --color "冷灰" --composition "水平铺展" --light "雾中散射光" --mood "宁静" --out v1
 node scripts/atelier.cjs edit v1 --id photo --box 40,260,82,95 --image filled.png --space board --scope mask --keep "横幅，两座灯塔，水面无浮标" --out v2
 node scripts/atelier.cjs reference v2 --out ref
 ```
@@ -43,11 +58,13 @@ node scripts/atelier.cjs reference v2 --out ref
 ```sh
 node scripts/atelier.cjs edit v2 --base REFERENCE_ID --id photo --image restyled.png --space board --scope object --style "木刻与纸上拼贴" --out v3
 node scripts/atelier.cjs inspect v3 --compact
+node scripts/atelier.cjs brief v3 --to 1
 node scripts/atelier.cjs recover v3 --format png --to 2 --out second
 ```
 
 - `reference`、`inspect` 和版本报告提供 `referenceId`。回填到 `edit` 或 `restore` 时，程序会核对工程中的画板、当前版本、图层素材与保留内容。选错基准就停止。它无法证明外部模型实际使用了哪张图，不能替代对画幅、人物和文字的目视验收。
-- `--keep` 最长 900 字符，`--style` 最长 480 字符，供 `preserve`、`create`、`import`、`edit`、`restore` 和 `add` 使用。撤销和重做会回到对应的记录。局部回退默认继承当前内容约定。如恢复对象使约定改变，在该轮一并更新。
+- `brief INPUT [--board N] [--to N]` 只读当前或历史版本的 `guidance`，包括仍可重做的版本。用户要求只用第一版光影时，查看该版 `guidance.light`，需要视觉参考可另取该版画板。用当前版作为底图完成修改，回填时只更新 `--light`。
+- `--keep` 最长 900 字符，`--style` 和四项描述各最长 480 字符，供 `preserve`、`create`、`import`、`edit`、`restore` 和 `add` 使用。撤销和重做会回到对应的记录。局部回退默认继承当前内容约定。如恢复对象使约定改变，在该轮一并更新。
 - 无蒙版的 `--space board` 回图只适用于全画幅、未变换、与画板完全对齐的图片层，且须符合画板尺寸。多层作品保留独立文案等图层，按需用 `--space layer` 逐项替换。没有独立图层时，先保存当前版本再生成分支，避免用扁平画面替代唯一分层工程。
 - 只调整局部风格时，应重新根据该版本定位，使用 `--scope mask` 合回。无论何种操作都应检查成图。保留项是给宿主复核的文字记录，不代表脚本识别了画面语义。
 
@@ -99,7 +116,7 @@ node scripts/atelier.cjs deliver final.webp --format png --out full-size
 }
 ```
 
-- 多画板用 `{"title":"系列","boards":[...]}`。每幅可自定尺寸和背景。若用户指定风格，可在顶层 `inspiration` 里记录 `style` 和 `brief` 字符串。无需限制风格词汇。
+- 多画板用 `{"title":"系列","boards":[...]}`。每幅可自定尺寸和背景。顶层 `guidance` 可放 `keep`、`style`、`color`、`composition`、`light`、`mood` 字符串，画板内同名字段优先，空字符串清除该项。旧版 `inspiration` 的 `picked` 索引仅对应最初 15 项，新方向使用名称。
 - 通用字段包括稳定且唯一的 `id`、`name`、`x`、`y`、`rotation`、`scale`、`opacity`、`visible`、`locked`、`fill`。矩形和图片以中心定位，宽高为 `w,h`。图片可只写一个尺寸。圆为 `circle,r`。自由路径为 `path,d`，只支持数字和 SVG 路径命令。坐标相对于该层原点。
 - `text` 层使用 `text,size,spacing,weight,family`，按中心排一行，多行分层。常用字体别名 sans 和 serif，可另用 `--font 文件路径` 加载 TTF、OTF 或 TTC，在层中写字体的实际族名。随包为常用简体中文和拉丁字符子集。小语种和生僻字先检查渲染结果。分层 SVG 的字体随查看器而异。
 - 新增独立元素用 `add INPUT --layers layers.json`，文件内是图层数组，成功后作为同一版记录。图片需提供新素材编号及 `--asset`。若还原完全被遮挡的内容，应让宿主先生成干净底图。
