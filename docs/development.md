@@ -1,5 +1,7 @@
 # 构建与验证
 
+源码在 `main` 维护，正式版用 Git 标签固定。要复现本次发布，请检出 `v0.7.1`。独立的 [downloads](https://github.com/sunjay-lee/Atelier/tree/downloads) 分支按版本归档下载文件和校验清单。主线持续集成在 Windows 和 Linux 上运行测试，不会更新账号里的插件。
+
 从仓库根目录运行。使用已维护的 Node.js LTS、npm 与 Python 3.10 或更高版本。运行插件里的合成工具只需 Node.js 18.18 以上。构建与测试默认用 `python3`，Windows 用 `python`，也可以设置 `PYTHON` 指向解释器。普通聊天版不含执行代码。
 
 ```sh
@@ -14,9 +16,9 @@ npm run build
 - `npm ci` 只安装开发依赖。测试会在系统临时目录生成三画板、25 层的坐标与透明度样张，以及旧格式的纯数据容器，结束时移除本次生成的临时目录。不需要用户图片、模型权重或密钥。
 - 只跑一组时可用 `npm test -- continuity mark`。传入的是测试文件名中的关键字。
 - `npm run build` 在 `dist/` 生成 Skill、完整版插件、聊天版插件、单文件参考指南与 `SHA256SUMS`。同一环境下重复构建应得到相同字节。若同名文件内容不同，先移走原有产物。ZIP 压缩实现可能随 Python 与 zlib 版本变化。
-- 从[安装说明](../README.md#安装)下载试用包与对应的校验清单，或在本地构建。下载全部文件后，在清单所在目录执行 `sha256sum -c SHA256SUMS`。macOS 使用 `shasum -a 256 -c SHA256SUMS`。只下载了单个文件时，可用 `sha256sum 文件名` 或 Windows 的 `Get-FileHash -Algorithm SHA256 文件名` 对照清单中的同名条目。
+- 从[安装说明](../README.md#安装)下载安装包与对应的校验清单，或在本地构建。下载全部文件后，在清单所在目录执行 `sha256sum -c SHA256SUMS`。macOS 使用 `shasum -a 256 -c SHA256SUMS`。只下载了单个文件时，可用 `sha256sum 文件名` 或 Windows 的 `Get-FileHash -Algorithm SHA256 文件名` 对照清单中的同名条目。
 
-## 0.7 账号版构建与试用
+## 0.7 账号版构建与验证
 
 `npm run build:account` 单独生成给用户导入的轻量 ZIP。仅改账号元数据时可用 package.json 中的 `atelierAccountVersion` 升级账号包。升级运行包时同步更新或移除此字段，让账号包版本跟随运行包。`npm run build:runtime` 重建运行包。`npm run build:npm` 生成可选离线包，默认禁止发布。独立的 `npm run build:local` 供需要离线部署的管理员使用。版本相同、内容不同的旧产物请移到其他目录保存。
 

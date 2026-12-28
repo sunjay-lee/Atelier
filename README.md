@@ -1,8 +1,8 @@
 <img src="plugins/atelier/assets/atelier.png" alt="Atelier" width="80" align="right">
 
-# Atelier 0.7.1 · 账号插件试用版
+# Atelier 0.7.1
 
-[下载 0.7.1 账号插件 ZIP](releases/v0.7.1/Atelier-Account-0.7.1.zip?raw=1) · [校验清单](releases/v0.7.1/SHA256SUMS) · [升级与使用](#安装) · [运行说明](docs/account-runtime.md)
+[下载 0.7.1 账号插件 ZIP](releases/v0.7.1/Atelier-Account-0.7.1.zip?raw=1) · [校验清单](releases/v0.7.1/SHA256SUMS) · [正式发布与下载](https://github.com/sunjay-lee/Atelier/releases/tag/v0.7.1) · [升级与使用](#安装) · [运行说明](docs/account-runtime.md)
 
 在能加载账号插件的 Codex 中，新开任意项目，选择 **@Atelier**。需要处理文件时，助手会在宿主允许的范围内获取并校验本地工具。普通 Chat 直接使用它自身的图像能力。
 
@@ -10,7 +10,7 @@
 
 Atelier is a conversational art direction and image editing skill for multimodal AI hosts. It includes an optional offline compositor, revision history and original-file recovery.
 
-[浏览艺术目录](plugins/atelier-chat/skills/studio/references/index.md) · [试用步骤](docs/interaction.md) · [命令参考](plugins/atelier/skills/atelier/references/workflow.md) · [开发与构建](docs/development.md) · [MITNC-1.0](LICENSE)
+[浏览艺术目录](plugins/atelier-chat/skills/studio/references/index.md) · [使用示例](docs/interaction.md) · [命令参考](plugins/atelier/skills/atelier/references/workflow.md) · [开发与构建](docs/development.md) · [MITNC-1.0](LICENSE)
 
 ## 从一句话开始
 
@@ -39,6 +39,8 @@ Atelier is a conversational art direction and image editing skill for multimodal
 完整版按画板、版本记录这几项。用户可以要求“只参考第一版的光影，保持现在的构图”。记录用于指导下一轮实际改图。聊天版依据当前会话中的可见版本执行。
 
 ## 安装
+
+**已安装账号插件 0.7.1 的用户无需重装。** 正式版与此前验证过的 0.7.1 ZIP 逐字节一致，插件简介里仍保留“试用版”字样。账号插件显示为 Atelier，运行包版本为 0.7.0，已有缓存可继续使用。
 
 1. 保留旧工程和旧安装包。下载本页的 **Atelier-Account-0.7.1.zip**，保持 ZIP 原样。
 2. 在 ChatGPT 网页的「插件」里打开现有 Atelier。手动上传的版本有「上传新版本」时，选择这份 ZIP。首次导入时用「添加 ZIP 文件」。来源托管的插件按原来源更新。入口和权限取决于账号及工作区，详见 [OpenAI 插件帮助](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt)。请避免同时启用多个同名副本。
@@ -80,6 +82,6 @@ codex plugin list
 
 ## 授权
 
-Atelier 原创部分采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)，[上游版本](https://github.com/the-shop/mitnc/tree/v1.0)。本试用包沿用原许可。符合授权条件的独立用户可按条款使用、修改、分发和商用。第 2 条对 Anthropic 等定义的排除方及转授设有限制。该协议不符合 [OSI 开源定义](https://opensource.org/osd) 中的无歧视要求。请以许可全文为准。
+Atelier 原创部分采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)，[上游版本](https://github.com/the-shop/mitnc/tree/v1.0)。本版本沿用原许可。符合授权条件的独立用户可按条款使用、修改、分发和商用。第 2 条对 Anthropic 等定义的排除方及转授设有限制。该协议不符合 [OSI 开源定义](https://opensource.org/osd) 中的无歧视要求。请以许可全文为准。
 
 第三方字体、渲染器和解码器保留[各自的许可](THIRD_PARTY_NOTICES.md)。项目许可不替代输入素材、模型服务或输出图像的权利判断。
