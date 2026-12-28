@@ -9,7 +9,7 @@ const R = require('./render.cjs'),
   L = require('./language.cjs');
 const { Atelier: A, Studio: S, Director: D } = globalThis;
 const { ok } = S,
-  version = '0.6.1-local.1',
+  version = '0.7.0',
   Catalog = require('./catalog.cjs'),
   Decision = require('./decision.cjs'),
   Archive = require('./archive.cjs'),
@@ -633,6 +633,7 @@ async function run(argv) {
       version,
       ok: true,
       node: process.versions.node,
+      nodePath: process.execPath,
       render: 'offline',
       chinese: true,
       scopeAudit: true,

@@ -4,3 +4,7 @@
 *.wasm binary
 plugins/atelier/skills/atelier/scripts/vendor/** -text -whitespace linguist-vendored
 plugins/atelier/skills/atelier/assets/coverage.txt -text linguist-generated
+*.tar.gz binary
+*.zip binary
+tools/portable/*.sh text eol=lf
+tools/portable/*.ps1 text eol=lf
