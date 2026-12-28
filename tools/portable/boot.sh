@@ -27,6 +27,6 @@ if [ ! -e "$a" ]; then
 fi
 [ -f "$a" ] && [ ! -L "$a" ] && [ "$(sha256sum <"$a" | cut -d' ' -f1)" = "$h" ] || { echo "Atelier cache SHA256 mismatch: $a" >&2; exit 1; }
 tar -xzf "$a" -C "$w"
-n=$(PATH="$search" /bin/sh "$w/ensure-node.sh" "$d")
-"$n" "$w/start.cjs" "$h" "$source"
+selection=$(PATH="$search" /bin/sh "$w/ensure-node.sh" "$d")
+"${selection#*:}" "$w/start.cjs" "$h" "$source" "${selection%%:*}"
 )
