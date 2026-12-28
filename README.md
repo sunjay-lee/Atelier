@@ -1,12 +1,10 @@
 <img src="plugins/atelier/assets/atelier.png" alt="Atelier" width="80" align="right">
 
-# Atelier Local · 0.6.1-local.1
+# Atelier 0.7.0 · 试用版
 
-本分支以 0.6.0 试用版 d9639fb 为基础。[Windows、Linux 和 Codex 云端安装说明](tools/local/README.md)。本机包用 `npm ci --ignore-scripts` 和 `npm run build:local` 构建，解压 `dist/Atelier-Local-*.zip` 后运行 `node install.cjs`，新会话选 `$atelier-local`。账号插件不会随仓库自动更新。
+[下载 0.7.0 账号插件 ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/3cee6704c7048ad347163672f09081ac066c8074/releases/v0.7.0/Atelier-Account-0.7.0.zip) · [校验清单](releases/v0.7.0/SHA256SUMS) · [升级与使用](#安装) · [运行说明](docs/account-runtime.md)
 
-## 原版 0.6.0 说明与下载
-
-本分支以 [v0.5.0](https://github.com/sunjay-lee/Atelier/releases/tag/v0.5.0) 为基线。[下载试用包](#安装)前请保留旧版安装包和原工程，在副本中试用。可用 [SHA256SUMS](https://raw.githubusercontent.com/sunjay-lee/Atelier/93abd3cc23842b7bc4d692ac0da2fe5a981ec706/v0.6.0/SHA256SUMS) 核对下载文件。
+在能加载账号插件的 Codex 中，新开任意项目，选择 **@Atelier**。需要处理文件时，助手会在宿主允许的范围内获取并校验本地工具。普通 Chat 直接使用它自身的图像能力。
 
 **用对话创作和修改图片。** 说清要改的对象，或在副本上随手圈一下。换风格时延续已经确认的内容，想回退时只恢复需要的部分。
 
@@ -42,51 +40,18 @@ Atelier is a conversational art direction and image editing skill for multimodal
 
 ## 安装
 
-按使用环境选一种。已安装旧版时，先确认当前对话调用的插件名和来源，避免同时启用多个同名副本。
+1. 保留旧工程和旧安装包。下载本页的 **Atelier-Account-0.7.0.zip**，保持 ZIP 原样。
+2. 在 ChatGPT 网页的「插件」里打开现有 Atelier。手动上传的版本有「上传新版本」时，选择这份 ZIP。首次导入时用「添加 ZIP 文件」。来源托管的插件按原来源更新。入口和权限取决于账号及工作区，详见 [OpenAI 插件帮助](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt)。请避免同时启用多个同名副本。
+3. 在能选择该插件的新 Codex 对话中输入「@Atelier 自检当前版本，精确查询水墨与木刻，先不画」。预期为 0.7.0，成功时能给出脚本位置、离线渲染和两项结果。日常创作可直接提需求。
 
-| 使用场景 | 对应入口 | 包含的能力 |
-| --- | --- | --- |
-| Codex，或支持 Agent Plugins 且能执行随包工具的环境 | [完整版插件 ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/93abd3cc23842b7bc4d692ac0da2fe5a981ec706/v0.6.0/Atelier-Plugin-0.6.0.zip) 或本地插件市场 | 艺术指导、宿主生图、工程分层、精确合成、版本和导出 |
-| 普通 ChatGPT 聊天，账号支持个人插件导入时 | [普通聊天版 ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/93abd3cc23842b7bc4d692ac0da2fe5a981ec706/v0.6.0/Atelier-Chat-0.6.0.zip) | 纯文字技能和参考资料，使用聊天原生生图、编辑与下载能力 |
-| 支持 Agent Skills 的工具 | [独立 Skill ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/93abd3cc23842b7bc4d692ac0da2fe5a981ec706/v0.6.0/Atelier-Skill-0.6.0.zip) | 完整 Skill，含可选的本地安装器和离线工具 |
+账号 ZIP 同时提供 Codex 的按需执行说明和普通 Chat 的原生工作流。无需逐机运行安装器、注册 npm、设置 MCP 或进入专门的画室项目。Windows 与 Linux 仍须有受支持的执行环境，冷启动需要网络和写入缓存的权限。首次请求可能触发宿主审批。新云端容器可能需要重新下载。
 
-### Codex 插件市场
+账号是否会在另一个客户端、工作区或云端任务中提供此插件，由平台决定。个人导入生成的是独立副本，GitHub 后续更新不会直接改变已导入的版本。若宿主没有提供插件或禁止运行命令，技能不能自行加载或越过限制。详细的执行条件、缓存、隐私和离线行为见 [运行说明](docs/account-runtime.md)。
 
-在支持插件市场的 Codex CLI 中指定试用分支。已有同名来源时，先在隔离环境验证。
+### 可选的其他入口
 
-```sh
-codex plugin marketplace add sunjay-lee/Atelier --ref trial/atelier-v0.6.0
-codex plugin add atelier@atelier-tools
-codex plugin list
-```
-
-也可在本分支的源码根目录用 `codex plugin marketplace add .` 添加本地来源。启用后开一个新对话，选择 Atelier 或直接描述想做的图。安装到某个 Codex 环境只影响该环境。市场只列出完整版，以免普通聊天版重复触发。
-
-### ChatGPT 网页与手机
-
-在 ChatGPT 网页的「插件」中，如果有「添加 ZIP 文件」，导入上表中对应的**插件 ZIP**。保留 v0.5.0 的安装包和工程。已有同名同来源插件时，在详情中用「上传新版本」更新，保持原有标识。若平台不提供该入口、禁止降级或要求删掉唯一副本，保留现有安装并在可隔离位置试用。需要回退时使用保存的旧包和原工程，避免旧版重新保存新版工程时丢失结构化字段。导入后在新对话选择对应插件。GitHub 自动生成的源码包不能当作插件 ZIP 导入。
-
-个人插件导入的是副本，GitHub 发布不会自动更新副本。可用入口取决于账号、工作区、客户端和对话模式。手机上是否能看到插件、生成结果能否自动进入图库，都由平台决定。详见 [ChatGPT 插件说明](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) 和 [Codex 插件打包文档](https://developers.openai.com/plugins/build/plugins)。
-
-### 没有插件入口时
-
-可使用构建附带的 [纯文本创作指南](https://raw.githubusercontent.com/sunjay-lee/Atelier/93abd3cc23842b7bc4d692ac0da2fe5a981ec706/v0.6.0/Atelier-Guide-0.6.0.txt)。在支持文件的项目里添加这份资料，或直接附在对话中。它包含聊天版的工作方法、120 个艺术方向、14 类实践和四项参考。若在网页上直接看到文本，可用浏览器的保存功能保留为 TXT。
-
-> 请参考项目里的 Atelier 指南，比较侘寂和新地形摄影。只讨论创作思路，先不用画。
-
-这份资料不安装插件。项目外的新对话不一定能读取它，实际生图与改图依赖平台能力。
-
-### 独立 Skill
-
-解压后在包含 `atelier/` 的目录执行。也可直接复制 [完整 Skill 目录](plugins/atelier/skills/atelier/) 到宿主指定的技能目录。
-
-```sh
-node atelier/scripts/install.cjs codex --dry-run
-node atelier/scripts/install.cjs codex
-node atelier/scripts/install.cjs codex --check
-```
-
-默认示例的目标是用户目录下的 `.agents/skills/atelier`。将 `codex` 换为 `project` 只装到当前项目，`codex-home` 安装到 `CODEX_HOME/skills`，另有 `gemini` 和 `claude` 目录选项。安装器会保留内容不同的现有版本。升级前请备份并移走旧目录。其他宿主是否能执行技能、调用图片工具，取决于其实际支持情况与适用许可。
+- 能使用账号插件时，不需要其他入口。离线部署者可使用 [本机包](tools/local/README.md)。开发者可构建 [npm 包](docs/npm.md) 或使用独立 Skill、完整版插件、纯聊天版和单文件指南。构建方式见 [开发文档](docs/development.md)。
+- 仅使用本地市场的 Codex CLI 可运行 `codex plugin marketplace add sunjay-lee/Atelier --ref trial/atelier-v0.7.0` 和 `codex plugin add atelier@atelier-tools`。该来源包含完整随包脚本，作用于配置它的执行环境。
 
 ## 工作方式
 

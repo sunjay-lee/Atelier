@@ -16,7 +16,18 @@ npm run build
 - `npm run build` 在 `dist/` 生成 Skill、完整版插件、聊天版插件、单文件参考指南与 `SHA256SUMS`。同一环境下重复构建应得到相同字节。若同名文件内容不同，先移走原有产物。ZIP 压缩实现可能随 Python 与 zlib 版本变化。
 - 从[安装说明](../README.md#安装)下载试用包与对应的校验清单，或在本地构建。下载全部文件后，在清单所在目录执行 `sha256sum -c SHA256SUMS`。macOS 使用 `shasum -a 256 -c SHA256SUMS`。只下载了单个文件时，可用 `sha256sum 文件名` 或 Windows 的 `Get-FileHash -Algorithm SHA256 文件名` 对照清单中的同名条目。
 
-## v0.6.0 试用验证
+## 0.7 账号版构建与试用
+
+`npm run build:account` 单独生成给用户导入的轻量 ZIP。`npm run build:runtime` 重建运行包。`npm run build:npm` 生成可选离线包，默认禁止发布。独立的 `npm run build:local` 供需要离线部署的管理员使用。版本相同、内容不同的旧产物请移到其他目录保存。
+
+运行包的输入明确列在 `tools/portable.mjs` 中。它不包含 SKILL.md，因此可把所在的 Git 提交固定到账号插件中而不造成循环依赖。归档内只有常规文件。不同平台的压缩字节可能不同，运行时校验的是下载版本的精确摘要，测试还对照重建后的全部成员字节。
+
+1. 升版时同步修改根清单、锁文件、两个插件清单、CLI 及技能说明。用 `npm run build:runtime` 构建，把经审核的 tar.gz 保存到新版本的 `releases/v<版本>/`，先提交运行包。保留旧版地址。
+2. 用 `node tools/portable.mjs pin <运行包所在的完整提交SHA>` 生成两套启动命令。检查仓库、文件路径与摘要。命令块的源文件是 `tools/portable/boot.sh` 与 `boot.ps1`。账户 ZIP 不要求平台提供脚本目录。
+3. 用 `npm run build:account` 构建，运行 `npm test`。在一次性、可联网的干净执行器中运行 `python tools/portable/smoke.py`。它从账号 ZIP 读取实际命令，在两个空项目中冷启动并离线复用。只在确认下载、自检、版本、目录与内容后发布账号包和 SHA256SUMS。脚本不上传任何产物。
+4. 平台侧还应在目标账号更新插件，新会话核实按需执行。自动测试只覆盖可取得说明时的启动与本机工具，不代表平台已经完成安装或向其他设备同步。
+
+## 其他回归验证
 
 先用隔离的 v0.5.0 测试基线。新版重点可运行 `npm test -- decisions intent trial`，随后跑全量测试。通过 `ATELIER_SKILL` 指向解包或缓存中的 `skills/atelier` 路径复核 CLI。打包和清单测试仍针对当前源码。验证升级时使用仅含合成样例的临时 HOME、CODEX_HOME 和独立本地插件市场。先保持插件标识升级，再切回旧包。不要在真实账号上做自动卸载试验。
 
