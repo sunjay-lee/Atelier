@@ -14,7 +14,7 @@ npm run build
 - `npm ci` 只安装开发依赖。测试会在系统临时目录生成三画板、25 层的坐标与透明度样张，以及旧格式的纯数据容器，结束时移除本次生成的临时目录。不需要用户图片、模型权重或密钥。
 - 只跑一组时可用 `npm test -- continuity mark`。传入的是测试文件名中的关键字。
 - `npm run build` 在 `dist/` 生成 Skill、完整版插件、聊天版插件、单文件参考指南与 `SHA256SUMS`。同一环境下重复构建应得到相同字节。若同名文件内容不同，先移走原有产物。ZIP 压缩实现可能随 Python 与 zlib 版本变化。
-- 本次使用私下提供的安装包或在本地构建。进入配套校验清单所在目录，执行 `sha256sum -c SHA256SUMS`。macOS 使用 `shasum -a 256 -c SHA256SUMS`。Windows 可用 `Get-FileHash -Algorithm SHA256 文件名` 逐一比对。
+- 从[安装说明](../README.md#安装)下载试用包与对应的校验清单，或在本地构建。下载全部文件后，在清单所在目录执行 `sha256sum -c SHA256SUMS`。macOS 使用 `shasum -a 256 -c SHA256SUMS`。只下载了单个文件时，可用 `sha256sum 文件名` 或 Windows 的 `Get-FileHash -Algorithm SHA256 文件名` 对照清单中的同名条目。
 
 ## v0.6.0 试用验证
 

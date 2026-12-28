@@ -1,8 +1,8 @@
 <img src="plugins/atelier/assets/atelier.png" alt="Atelier" width="80" align="right">
 
-# Atelier 0.6.0 · 私下试用
+# Atelier 0.6.0 · 试用版
 
-本地试用分支以 v0.5.0 为基线。试用版未发布，切换前保留原插件包和旧工程，在副本中试用。安装文件随试用资料单独提供，也可从本份源码构建。
+本分支以 [v0.5.0](https://github.com/sunjay-lee/Atelier/releases/tag/v0.5.0) 为基线。[下载试用包](#安装)前请保留旧版安装包和原工程，在副本中试用。可用 [SHA256SUMS](https://raw.githubusercontent.com/sunjay-lee/Atelier/93abd3cc23842b7bc4d692ac0da2fe5a981ec706/v0.6.0/SHA256SUMS) 核对下载文件。
 
 **用对话创作和修改图片。** 说清要改的对象，或在副本上随手圈一下。换风格时延续已经确认的内容，想回退时只恢复需要的部分。
 
@@ -42,21 +42,21 @@ Atelier is a conversational art direction and image editing skill for multimodal
 
 | 使用场景 | 对应入口 | 包含的能力 |
 | --- | --- | --- |
-| Codex，或支持 Agent Plugins 且能执行随包工具的环境 | `Atelier-Plugin-0.6.0.zip` 或本地插件市场 | 艺术指导、宿主生图、工程分层、精确合成、版本和导出 |
-| 普通 ChatGPT 聊天，账号支持个人插件导入时 | `Atelier-Chat-0.6.0.zip` | 纯文字技能和参考资料，使用聊天原生生图、编辑与下载能力 |
-| 支持 Agent Skills 的工具 | `Atelier-Skill-0.6.0.zip` | 完整 Skill，含可选的本地安装器和离线工具 |
+| Codex，或支持 Agent Plugins 且能执行随包工具的环境 | [完整版插件 ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/93abd3cc23842b7bc4d692ac0da2fe5a981ec706/v0.6.0/Atelier-Plugin-0.6.0.zip) 或本地插件市场 | 艺术指导、宿主生图、工程分层、精确合成、版本和导出 |
+| 普通 ChatGPT 聊天，账号支持个人插件导入时 | [普通聊天版 ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/93abd3cc23842b7bc4d692ac0da2fe5a981ec706/v0.6.0/Atelier-Chat-0.6.0.zip) | 纯文字技能和参考资料，使用聊天原生生图、编辑与下载能力 |
+| 支持 Agent Skills 的工具 | [独立 Skill ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/93abd3cc23842b7bc4d692ac0da2fe5a981ec706/v0.6.0/Atelier-Skill-0.6.0.zip) | 完整 Skill，含可选的本地安装器和离线工具 |
 
 ### Codex 插件市场
 
-在源码根目录通过本地目录添加，避免在线仓库安装到不同版本。已有同名来源时，先在隔离环境验证。
+在支持插件市场的 Codex CLI 中指定试用分支。已有同名来源时，先在隔离环境验证。
 
 ```sh
-codex plugin marketplace add .
+codex plugin marketplace add sunjay-lee/Atelier --ref trial/atelier-v0.6.0
 codex plugin add atelier@atelier-tools
 codex plugin list
 ```
 
-启用后开一个新对话，选择 Atelier 或直接描述想做的图。安装到某个 Codex 环境只影响该环境。市场只列出完整版，以免普通聊天版重复触发。
+也可在本分支的源码根目录用 `codex plugin marketplace add .` 添加本地来源。启用后开一个新对话，选择 Atelier 或直接描述想做的图。安装到某个 Codex 环境只影响该环境。市场只列出完整版，以免普通聊天版重复触发。
 
 ### ChatGPT 网页与手机
 
@@ -66,7 +66,7 @@ codex plugin list
 
 ### 没有插件入口时
 
-可使用构建附带的 `Atelier-Guide-0.6.0.txt`。在支持文件的项目里添加这份资料，或直接附在对话中。它包含聊天版的工作方法、120 个艺术方向、14 类实践和四项参考。若在网页上直接看到文本，可用浏览器的保存功能保留为 TXT。
+可使用构建附带的 [纯文本创作指南](https://raw.githubusercontent.com/sunjay-lee/Atelier/93abd3cc23842b7bc4d692ac0da2fe5a981ec706/v0.6.0/Atelier-Guide-0.6.0.txt)。在支持文件的项目里添加这份资料，或直接附在对话中。它包含聊天版的工作方法、120 个艺术方向、14 类实践和四项参考。若在网页上直接看到文本，可用浏览器的保存功能保留为 TXT。
 
 > 请参考项目里的 Atelier 指南，比较侘寂和新地形摄影。只讨论创作思路，先不用画。
 
