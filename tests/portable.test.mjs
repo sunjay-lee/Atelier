@@ -8,9 +8,10 @@ import {
   rmSync,
   readdirSync,
   copyFileSync,
+  symlinkSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { parse } from 'yaml';
 import { account, accountVersion, archived, checkPin, runtime, instructions } from '../tools/portable.mjs';
@@ -79,15 +80,26 @@ test('从其他项目跨目录启动已核验的缓存，拒绝损坏的压缩�
   const win = process.platform === 'win32';
   const pieces = instructions(ref, sha256).split('```');
   const cmd = (win ? pieces[3] : pieces[1]).split('\n').slice(1).join('\n');
-  const script = cmd
-    .replace('$n=$null', '$n=$env:TEST_NODE')
-    .replace("([Environment]::GetFolderPath('LocalApplicationData'))", '$env:XDG_CACHE_HOME');
+  const script = cmd.replace("[Environment]::GetFolderPath('UserProfile')", '$env:TEST_HOME');
+  const deps = join(
+    base,
+    '.cache',
+    'codex-runtimes',
+    'codex-primary-runtime',
+    'dependencies',
+    'node',
+    'bin',
+  );
+  mkdirSync(deps, { recursive: true });
+  copyFileSync(process.execPath, join(deps, win ? 'node.exe' : 'node'));
   const start = (project) => {
     const cwd = join(base, project);
     mkdirSync(cwd, { recursive: true });
     const env = {
       ...process.env,
-      TEST_NODE: process.execPath,
+      HOME: base,
+      TEST_HOME: base,
+      ATELIER_PORTABLE_NODE: '0',
       ATELIER_OFFLINE: '1',
       XDG_CACHE_HOME: join(base, 'cache'),
       HTTPS_PROXY: 'http://127.0.0.1:1',
@@ -110,6 +122,7 @@ test('从其他项目跨目录启动已核验的缓存，拒绝损坏的压缩�
   assert.ok(a.ok && a.exactStyles && a.scopeAudit);
   assert.equal(a.version, version);
   assert.equal(a.source, 'cache');
+  assert.equal(a.nodeSource, 'codex');
   assert.equal(a.sha256, sha256);
   const two = start('作品 2');
   assert.equal(two.status, 0, two.stderr);
@@ -125,4 +138,93 @@ test('从其他项目跨目录启动已核验的缓存，拒绝损坏的压缩�
   const mismatch = start('作品 4');
   assert.notEqual(mismatch.status, 0);
   assert.match(mismatch.stderr, /SHA256 mismatch/);
+});
+
+test('工作空间 Node 优先于系统 Node，拒绝项目重定向和不能运行的候选', (t) => {
+  const root = isolated(t);
+  const win = process.platform === 'win32';
+  const binary = win ? 'node.exe' : 'node';
+  const home = join(root, '主目录 home');
+  const cwd = join(root, '作品');
+  const managed = join(home, '.cache', 'codex-runtimes', 'codex-primary-runtime');
+  const system = join(home, win ? 'Program Files/nodejs' : '.local/bin', binary);
+  const primary = join(managed, 'dependencies', 'node', 'bin', binary);
+  const standalone = join(managed, 'dependencies', 'bin', binary);
+  const install = (file) => {
+    mkdirSync(dirname(file), { recursive: true });
+    copyFileSync(process.execPath, file);
+  };
+  mkdirSync(cwd);
+  install(system);
+  install(primary);
+  const env = {
+    ...process.env,
+    HOME: home,
+    ATELIER_OFFLINE: '1',
+    ATELIER_PORTABLE_NODE: '0',
+    TEST_HOME: home,
+    TEST_APP: join(root, 'MSIX'),
+    TEST_PROGRAM_FILES: join(home, 'Program Files'),
+    NODE_PATH: '',
+    NODE_OPTIONS: '',
+  };
+
+  // Substitute only the OS inventory in the test process. Never accept a
+  // caller-supplied executable path or bypass the actual selection checks.
+  const ps = readFileSync('tools/portable/boot.ps1', 'utf8');
+  const functions = ps.slice(ps.indexOf('  function Get-CodexRoots'), ps.indexOf('  $selection='));
+  const windowsProbe = [
+    "$ErrorActionPreference='Stop'",
+    '[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)',
+    functions
+      .replace('$PSHOME -match', '$null -match')
+      .replace("[Environment]::GetFolderPath('UserProfile')", '$env:TEST_HOME')
+      .replace(
+        /\$apps=Appx[^\n]+/,
+        "$apps=[PSCustomObject]@{InstallLocation=$env:TEST_APP; Version='1.0'; PublisherId=$env:TEST_PUBLISHER}",
+      )
+      .replace(/@\(\$env:ProgramFiles,.*\)/, '@($env:TEST_PROGRAM_FILES))'),
+    '$selection=Find-AtelierNode',
+    '$selection.Source + ":" + $selection.Path',
+  ].join('\n');
+  const linuxProbe = readFileSync('tools/portable/ensure-node.sh', 'utf8')
+    .replaceAll('/opt/codex/runtimes', '/nonexistent/test-runtimes')
+    .replaceAll('/usr/lib/chatgpt/', '/nonexistent/chatgpt/')
+    .replaceAll('/usr/lib/codex/', '/nonexistent/codex/');
+  const run = (expected) => {
+    const result = spawnSync(
+      win ? 'pwsh' : '/bin/sh',
+      win ? ['-NoProfile', '-NonInteractive', '-Command', windowsProbe] : ['-c', linuxProbe, 'probe', root],
+      {
+        cwd,
+        env: win ? env : { ...env, PATH: cwd + ':' + dirname(system) },
+        encoding: 'utf8',
+        timeout: 30000,
+      },
+    );
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout.trim(), expected);
+  };
+  run('codex:' + primary);
+  if (win) {
+    // Registered applications must also match the known publisher.
+    const packaged = join(env.TEST_APP, 'dependencies', 'node', 'bin', binary);
+    install(packaged);
+    env.TEST_PUBLISHER = 'unknown';
+    run('codex:' + primary);
+    env.TEST_PUBLISHER = '3k8sg7r9htsxt';
+    run('codex:' + packaged);
+    env.TEST_PUBLISHER = 'unknown';
+  }
+  rmSync(primary);
+  writeFileSync(primary, 'invalid or incompatible binary', { mode: 0o700 });
+  install(standalone);
+  run('codex:' + standalone);
+  rmSync(standalone);
+  run('system:' + system);
+  // A real, supported Node reached through a junction into the project must lose.
+  rmSync(managed, { recursive: true });
+  install(join(cwd, 'dependencies', 'node', 'bin', binary));
+  symlinkSync(cwd, managed, win ? 'junction' : 'dir');
+  run('system:' + system);
 });
