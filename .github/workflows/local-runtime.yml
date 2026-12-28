@@ -2,7 +2,7 @@ name: Atelier local runtime
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'trial/**']
     paths-ignore: ['README.md', 'CHANGELOG.md', 'docs/**', 'releases/**/*.zip', 'releases/**/SHA256SUMS']
   workflow_dispatch:
   pull_request:
@@ -30,7 +30,27 @@ jobs:
           python-version: '3.12'
       - run: npm ci --ignore-scripts
       - run: npm run build:account
-      - name: Download pinned runtime from the packaged account skill in two empty projects
+      - name: Prefer Node in the Codex user layout over the runner's system Node
+        shell: python
+        run: |
+          import os
+          import shutil
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          # This step is confined to a fresh GitHub-hosted runner. Never overwrite
+          # an existing runtime or expose a testing override in the actual skill.
+          root = Path.home() / ".cache" / "codex-runtimes" / "codex-primary-runtime"
+          root.mkdir(parents=True, exist_ok=False)
+          try:
+              node = root / "dependencies" / "node" / "bin" / ("node.exe" if os.name == "nt" else "node")
+              node.parent.mkdir(parents=True)
+              shutil.copy2(shutil.which("node"), node)
+              subprocess.run([sys.executable, "tools/portable/smoke.py", "--host"], check=True)
+          finally:
+              shutil.rmtree(root)
+      - name: Download portable Node and reuse it offline across two empty projects
         run: python tools/portable/smoke.py
       - run: node tools/test.mjs portable
       - run: npm test
