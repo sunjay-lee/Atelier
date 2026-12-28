@@ -1,10 +1,15 @@
 {
   "name": "atelier-skill",
-  "version": "0.5.0",
+  "version": "0.7.0",
+  "atelierAccountVersion": "0.7.1",
   "private": true,
   "scripts": {
     "test": "node tools/test.mjs",
     "build": "node tools/catalog.mjs --check && node tools/release.mjs",
+    "build:runtime": "node tools/portable.mjs runtime",
+    "build:account": "node tools/portable.mjs account",
+    "build:npm": "node tools/npm-runtime.mjs",
+    "build:local": "node tools/local.mjs",
     "doctor": "node plugins/atelier/skills/atelier/scripts/atelier.cjs doctor",
     "verify:vendor": "node tools/verify-vendor.mjs",
     "check:schema": "python tools/check-schema.py",

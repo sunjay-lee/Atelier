@@ -75,7 +75,8 @@ function prepare(d, files, redraw) {
   if (original) files.original = ['original.' + R.getSize(original).mime, original];
   if (redraw) files.redraw = ['redraw.' + R.getSize(redraw).mime, redraw];
   const saved = {};
-  for (const key of ['original', 'proof', 'redraw']) if (files[key]) saved[key] = describe(...files[key]);
+  for (const key of ['original', 'proof', 'redraw', 'mask'])
+    if (files[key]) saved[key] = describe(...files[key]);
   return saved;
 }
 function audit(locations, files, saved) {

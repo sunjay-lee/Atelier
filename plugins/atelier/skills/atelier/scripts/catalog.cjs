@@ -39,8 +39,16 @@ function filterKey(raw, labels) {
   if (!key) throw new Error('可用分类为 ' + Object.keys(labels).join('、'));
   return key;
 }
-function names(item) {
-  return [item.zh, item.en, ...item.en.split(' / '), ...(item.aliases || [])].map(normalize);
+function labels(item) {
+  return [...new Set([item.zh, item.en, ...item.en.split(' / '), ...(item.aliases || [])])];
+}
+const names = (item) => labels(item).map(normalize);
+const index = () => require('../references/names.json');
+function study(ref) {
+  if (!Object.hasOwn(files, ref.group)) throw Error('方向分组无效');
+  const row = require('../references/' + files[ref.group]).find((r) => r.id === ref.id);
+  if (!row) throw Error('风格目录与索引不一致');
+  return { ...row, group: ref.group };
 }
 // Prefer a named direction over passing mentions in other study notes.
 // When there is no exact title, retain related matches in relevance order.
@@ -60,10 +68,10 @@ function lookup(command, words = [], options = {}) {
   const controlsOnly = command === 'axes';
   if (!controlsOnly && command !== 'styles') throw new Error('未知查询');
   const key = controlsOnly ? 'axis' : 'group';
-  if (Object.keys(options).some((k) => k !== key && k !== 'compact'))
+  if (Object.keys(options).some((k) => k !== key && k !== 'compact' && (controlsOnly || k !== 'exact')))
     throw new Error('查询仅接受 --' + key + ' 和 --compact');
   const group = filterKey(options[key], controlsOnly ? axes : { ...groups, art: '艺术方向' });
-  const items = (controlsOnly ? controls() : sections()).filter(
+  const items = (controlsOnly ? controls() : options.exact ? index() : sections()).filter(
     (x) => !group || (group === 'art' ? x.group !== 'practices' : x[key] === group),
   );
   const text = words.join(' ').trim();
@@ -86,8 +94,14 @@ function lookup(command, words = [], options = {}) {
     if (!terms.has(q)) terms.set(q, raw);
   }
   const unmatched = [];
-  const found = new Set(terms.size ? [] : items);
+  const found = new Set(terms.size || options.exact ? [] : items);
   for (const [q, raw] of terms) {
+    if (options.exact) {
+      const hit = items.find((item) => names(item).includes(q));
+      if (hit) found.add(hit);
+      else unmatched.push(raw);
+      continue;
+    }
     const hits = q
       ? items
           .map((x) => [x, score(x, q)])
@@ -100,7 +114,7 @@ function lookup(command, words = [], options = {}) {
       found.add(item);
     }
   }
-  const rows = [...found];
+  const rows = options.exact ? [...found].map(study) : [...found];
   const counts = controlsOnly
     ? Object.fromEntries(Object.keys(axes).map((k) => [k, rows.filter((r) => r.axis === k).length]))
     : {
@@ -115,4 +129,4 @@ function lookup(command, words = [], options = {}) {
         );
   return { count: rows.length, counts, unmatched, matches };
 }
-module.exports = { groups, axes, files, sections, controls, lookup };
+module.exports = { groups, axes, files, sections, controls, lookup, index, labels };

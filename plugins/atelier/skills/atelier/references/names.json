@@ -1,0 +1,849 @@
+[
+  {
+    "id": "suprematism",
+    "group": "movements",
+    "zh": "至上主义",
+    "en": "Suprematism"
+  },
+  {
+    "id": "russian-constructivism",
+    "group": "movements",
+    "zh": "俄国构成主义",
+    "en": "Russian Constructivism",
+    "aliases": [
+      "构成主义",
+      "Constructivism"
+    ]
+  },
+  {
+    "id": "de-stijl",
+    "group": "movements",
+    "zh": "风格派",
+    "en": "De Stijl"
+  },
+  {
+    "id": "bauhaus",
+    "group": "movements",
+    "zh": "包豪斯",
+    "en": "Bauhaus"
+  },
+  {
+    "id": "futurism",
+    "group": "movements",
+    "zh": "未来主义",
+    "en": "Futurism"
+  },
+  {
+    "id": "dada",
+    "group": "movements",
+    "zh": "达达主义",
+    "en": "Dada / Dadaism"
+  },
+  {
+    "id": "surrealism",
+    "group": "movements",
+    "zh": "超现实主义",
+    "en": "Surrealism"
+  },
+  {
+    "id": "expressionism",
+    "group": "movements",
+    "zh": "表现主义",
+    "en": "Expressionism"
+  },
+  {
+    "id": "minimalism",
+    "group": "movements",
+    "zh": "极简主义",
+    "en": "Minimalism"
+  },
+  {
+    "id": "swiss-style",
+    "group": "movements",
+    "zh": "瑞士国际主义平面设计",
+    "en": "International Typographic Style / Swiss Style",
+    "aliases": [
+      "瑞士国际主义",
+      "瑞士平面设计"
+    ]
+  },
+  {
+    "id": "pop-art",
+    "group": "movements",
+    "zh": "波普艺术",
+    "en": "Pop Art"
+  },
+  {
+    "id": "art-nouveau",
+    "group": "movements",
+    "zh": "新艺术运动",
+    "en": "Art Nouveau"
+  },
+  {
+    "id": "art-deco",
+    "group": "movements",
+    "zh": "装饰艺术",
+    "en": "Art Deco"
+  },
+  {
+    "id": "op-art",
+    "group": "movements",
+    "zh": "欧普艺术",
+    "en": "Op Art / Optical Art"
+  },
+  {
+    "id": "postmodern-graphic-design",
+    "group": "movements",
+    "zh": "后现代平面设计",
+    "en": "Postmodern Graphic Design"
+  },
+  {
+    "id": "renaissance",
+    "group": "painting",
+    "zh": "文艺复兴",
+    "en": "Italian Renaissance"
+  },
+  {
+    "id": "northern",
+    "group": "painting",
+    "zh": "北方文艺复兴",
+    "en": "Northern Renaissance"
+  },
+  {
+    "id": "mannerism",
+    "group": "painting",
+    "zh": "矫饰主义",
+    "en": "Mannerism"
+  },
+  {
+    "id": "baroque",
+    "group": "painting",
+    "zh": "巴洛克",
+    "en": "Baroque"
+  },
+  {
+    "id": "vanitas",
+    "group": "painting",
+    "zh": "虚空静物",
+    "en": "Vanitas"
+  },
+  {
+    "id": "rococo",
+    "group": "painting",
+    "zh": "洛可可",
+    "en": "Rococo"
+  },
+  {
+    "id": "neoclassic",
+    "group": "painting",
+    "zh": "新古典主义",
+    "en": "Neoclassicism"
+  },
+  {
+    "id": "romanticism",
+    "group": "painting",
+    "zh": "浪漫主义",
+    "en": "Romanticism"
+  },
+  {
+    "id": "realism",
+    "group": "painting",
+    "zh": "现实主义绘画",
+    "en": "Realism"
+  },
+  {
+    "id": "preraphaelite",
+    "group": "painting",
+    "zh": "拉斐尔前派",
+    "en": "Pre-Raphaelite Brotherhood"
+  },
+  {
+    "id": "symbolism",
+    "group": "painting",
+    "zh": "象征主义",
+    "en": "Symbolism"
+  },
+  {
+    "id": "impressionism",
+    "group": "painting",
+    "zh": "印象派",
+    "en": "Impressionism"
+  },
+  {
+    "id": "postimp",
+    "group": "painting",
+    "zh": "后印象派",
+    "en": "Post-Impressionism"
+  },
+  {
+    "id": "neoimp",
+    "group": "painting",
+    "zh": "新印象主义",
+    "en": "Neo-Impressionism"
+  },
+  {
+    "id": "fauvism",
+    "group": "modern",
+    "zh": "野兽派",
+    "en": "Fauvism"
+  },
+  {
+    "id": "cubism",
+    "group": "modern",
+    "zh": "立体主义",
+    "en": "Cubism"
+  },
+  {
+    "id": "orphism",
+    "group": "modern",
+    "zh": "奥费主义",
+    "en": "Orphism"
+  },
+  {
+    "id": "metaphysical",
+    "group": "modern",
+    "zh": "形而上绘画",
+    "en": "Metaphysical Painting"
+  },
+  {
+    "id": "precisionism",
+    "group": "modern",
+    "zh": "精确主义",
+    "en": "Precisionism"
+  },
+  {
+    "id": "objectivity",
+    "group": "modern",
+    "zh": "新客观主义",
+    "en": "Neue Sachlichkeit"
+  },
+  {
+    "id": "abstractexp",
+    "group": "modern",
+    "zh": "抽象表现主义",
+    "en": "Abstract Expressionism"
+  },
+  {
+    "id": "colorfield",
+    "group": "modern",
+    "zh": "色域绘画",
+    "en": "Color Field Painting"
+  },
+  {
+    "id": "hardedge",
+    "group": "modern",
+    "zh": "硬边绘画",
+    "en": "Hard-edge Painting"
+  },
+  {
+    "id": "kinetic",
+    "group": "modern",
+    "zh": "动态艺术",
+    "en": "Kinetic Art"
+  },
+  {
+    "id": "landart",
+    "group": "modern",
+    "zh": "大地艺术",
+    "en": "Land Art"
+  },
+  {
+    "id": "povera",
+    "group": "modern",
+    "zh": "贫穷艺术",
+    "en": "Arte Povera"
+  },
+  {
+    "id": "dunhuang",
+    "group": "east-asia",
+    "zh": "敦煌壁画",
+    "en": "Dunhuang Murals"
+  },
+  {
+    "id": "bluegreen",
+    "group": "east-asia",
+    "zh": "青绿山水",
+    "en": "Blue-and-green Landscape"
+  },
+  {
+    "id": "song",
+    "group": "east-asia",
+    "zh": "宋代院体画",
+    "en": "Song Court Painting"
+  },
+  {
+    "id": "literati",
+    "group": "east-asia",
+    "zh": "文人山水",
+    "en": "Literati Landscape"
+  },
+  {
+    "id": "boneless",
+    "group": "east-asia",
+    "zh": "没骨花鸟",
+    "en": "Boneless Flower-and-bird Painting"
+  },
+  {
+    "id": "jiehua",
+    "group": "east-asia",
+    "zh": "界画",
+    "en": "Ruled-line Painting"
+  },
+  {
+    "id": "nianhua",
+    "group": "east-asia",
+    "zh": "木版年画",
+    "en": "Chinese New Year Prints"
+  },
+  {
+    "id": "papercut",
+    "group": "east-asia",
+    "zh": "中国剪纸",
+    "en": "Chinese Paper-cutting"
+  },
+  {
+    "id": "yamato",
+    "group": "east-asia",
+    "zh": "大和绘",
+    "en": "Yamato-e"
+  },
+  {
+    "id": "rinpa",
+    "group": "east-asia",
+    "zh": "琳派",
+    "en": "Rinpa"
+  },
+  {
+    "id": "shinhanga",
+    "group": "east-asia",
+    "zh": "新版画",
+    "en": "Shin-hanga"
+  },
+  {
+    "id": "wabisabi",
+    "group": "east-asia",
+    "zh": "侘寂",
+    "en": "Wabi-sabi",
+    "aliases": [
+      "侘寂美学"
+    ]
+  },
+  {
+    "id": "aware",
+    "group": "east-asia",
+    "zh": "物哀",
+    "en": "Mono no aware"
+  },
+  {
+    "id": "minhwa",
+    "group": "east-asia",
+    "zh": "朝鲜民画",
+    "en": "Minhwa"
+  },
+  {
+    "id": "dansaekhwa",
+    "group": "east-asia",
+    "zh": "韩国单色画",
+    "en": "Dansaekhwa"
+  },
+  {
+    "id": "persian",
+    "group": "world",
+    "zh": "波斯细密画",
+    "en": "Persian Manuscript Painting"
+  },
+  {
+    "id": "mughal",
+    "group": "world",
+    "zh": "莫卧儿宫廷绘画",
+    "en": "Mughal Painting"
+  },
+  {
+    "id": "rajput",
+    "group": "world",
+    "zh": "拉杰普特绘画",
+    "en": "Rajput Painting"
+  },
+  {
+    "id": "kalighat",
+    "group": "world",
+    "zh": "卡利加特绘画",
+    "en": "Kalighat Painting"
+  },
+  {
+    "id": "iznik",
+    "group": "world",
+    "zh": "伊兹尼克彩陶",
+    "en": "Iznik Ceramics"
+  },
+  {
+    "id": "adire",
+    "group": "world",
+    "zh": "约鲁巴阿迪雷防染",
+    "en": "Adire"
+  },
+  {
+    "id": "mexmural",
+    "group": "world",
+    "zh": "墨西哥壁画运动",
+    "en": "Mexican Muralism"
+  },
+  {
+    "id": "afrofuture",
+    "group": "world",
+    "zh": "非裔未来主义",
+    "en": "Afrofuturism"
+  },
+  {
+    "id": "showa",
+    "group": "animation",
+    "zh": "昭和复古动画",
+    "en": "Shōwa-era Anime",
+    "aliases": [
+      "昭和复古"
+    ]
+  },
+  {
+    "id": "cel",
+    "group": "animation",
+    "zh": "赛璐璐动画",
+    "en": "Cel Animation",
+    "aliases": [
+      "赛璐璐",
+      "赛璐珞"
+    ]
+  },
+  {
+    "id": "heisei",
+    "group": "animation",
+    "zh": "平成动画美学",
+    "en": "Heisei-era Anime",
+    "aliases": [
+      "平成美学"
+    ]
+  },
+  {
+    "id": "lightnovel",
+    "group": "animation",
+    "zh": "轻小说插画",
+    "en": "Light Novel Illustration"
+  },
+  {
+    "id": "celpaint",
+    "group": "animation",
+    "zh": "日系赛璐璐厚涂",
+    "en": "Painterly Cel Shading"
+  },
+  {
+    "id": "mangatoning",
+    "group": "animation",
+    "zh": "漫画网点",
+    "en": "Manga Screentone"
+  },
+  {
+    "id": "shojo",
+    "group": "animation",
+    "zh": "少女漫画",
+    "en": "Shōjo Manga"
+  },
+  {
+    "id": "ligneclaire",
+    "group": "animation",
+    "zh": "清线漫画",
+    "en": "Ligne claire"
+  },
+  {
+    "id": "noircomic",
+    "group": "animation",
+    "zh": "黑色犯罪漫画",
+    "en": "Crime Noir Comics"
+  },
+  {
+    "id": "cutout",
+    "group": "animation",
+    "zh": "剪纸动画",
+    "en": "Cutout Animation"
+  },
+  {
+    "id": "cyberpunk",
+    "group": "digital",
+    "zh": "赛博朋克",
+    "en": "Cyberpunk"
+  },
+  {
+    "id": "steampunk",
+    "group": "digital",
+    "zh": "蒸汽朋克",
+    "en": "Steampunk"
+  },
+  {
+    "id": "wasteland",
+    "group": "digital",
+    "zh": "废土美学",
+    "en": "Post-apocalyptic Wasteland"
+  },
+  {
+    "id": "darkfantasy",
+    "group": "digital",
+    "zh": "暗黑奇幻",
+    "en": "Dark Fantasy"
+  },
+  {
+    "id": "pixel",
+    "group": "digital",
+    "zh": "像素艺术",
+    "en": "Pixel Art"
+  },
+  {
+    "id": "solarpunk",
+    "group": "digital",
+    "zh": "太阳朋克",
+    "en": "Solarpunk"
+  },
+  {
+    "id": "retrofuture",
+    "group": "digital",
+    "zh": "复古未来主义",
+    "en": "Retrofuturism"
+  },
+  {
+    "id": "lowpoly",
+    "group": "digital",
+    "zh": "低多边形",
+    "en": "Low Poly"
+  },
+  {
+    "id": "voxel",
+    "group": "digital",
+    "zh": "体素艺术",
+    "en": "Voxel Art"
+  },
+  {
+    "id": "isometric",
+    "group": "digital",
+    "zh": "等轴测插画",
+    "en": "Isometric Illustration"
+  },
+  {
+    "id": "glitch",
+    "group": "digital",
+    "zh": "故障艺术",
+    "en": "Glitch Art"
+  },
+  {
+    "id": "fractals",
+    "group": "digital",
+    "zh": "分形艺术",
+    "en": "Fractal Art"
+  },
+  {
+    "id": "vaporwave",
+    "group": "internet",
+    "zh": "蒸汽波",
+    "en": "Vaporwave"
+  },
+  {
+    "id": "dreamcore",
+    "group": "internet",
+    "zh": "梦核",
+    "en": "Dreamcore"
+  },
+  {
+    "id": "weirdcore",
+    "group": "internet",
+    "zh": "怪核",
+    "en": "Weirdcore"
+  },
+  {
+    "id": "liminal",
+    "group": "internet",
+    "zh": "阈限空间",
+    "en": "Liminal Space"
+  },
+  {
+    "id": "y2k",
+    "group": "internet",
+    "zh": "千禧美学",
+    "en": "Y2K",
+    "aliases": [
+      "千禧年美学"
+    ]
+  },
+  {
+    "id": "aero",
+    "group": "internet",
+    "zh": "Frutiger Aero",
+    "en": "Frutiger Aero",
+    "aliases": [
+      "果味空气"
+    ]
+  },
+  {
+    "id": "cottagecore",
+    "group": "internet",
+    "zh": "田园核",
+    "en": "Cottagecore"
+  },
+  {
+    "id": "academia",
+    "group": "internet",
+    "zh": "暗黑学院风",
+    "en": "Dark Academia"
+  },
+  {
+    "id": "synthwave",
+    "group": "internet",
+    "zh": "合成波视觉",
+    "en": "Synthwave Aesthetics"
+  },
+  {
+    "id": "webbrut",
+    "group": "internet",
+    "zh": "网页粗野主义",
+    "en": "Web Brutalism"
+  },
+  {
+    "id": "noir",
+    "group": "photo",
+    "zh": "黑色电影",
+    "en": "Film Noir",
+    "aliases": [
+      "电影黑色风格",
+      "黑色电影风格"
+    ]
+  },
+  {
+    "id": "filmlook",
+    "group": "photo",
+    "zh": "胶片电影感",
+    "en": "Photochemical Film Look"
+  },
+  {
+    "id": "lowkey",
+    "group": "photo",
+    "zh": "低调摄影",
+    "en": "Low-key Photography",
+    "aliases": [
+      "暗调摄影"
+    ]
+  },
+  {
+    "id": "highkey",
+    "group": "photo",
+    "zh": "高调摄影",
+    "en": "High-key Photography",
+    "aliases": [
+      "亮调摄影"
+    ]
+  },
+  {
+    "id": "topographics",
+    "group": "photo",
+    "zh": "新地形摄影",
+    "en": "New Topographics"
+  },
+  {
+    "id": "pictorial",
+    "group": "photo",
+    "zh": "画意摄影",
+    "en": "Pictorialism"
+  },
+  {
+    "id": "straight",
+    "group": "photo",
+    "zh": "直接摄影",
+    "en": "Straight Photography"
+  },
+  {
+    "id": "vision",
+    "group": "photo",
+    "zh": "新视觉摄影",
+    "en": "New Vision Photography"
+  },
+  {
+    "id": "street",
+    "group": "photo",
+    "zh": "街头摄影",
+    "en": "Street Photography"
+  },
+  {
+    "id": "documentary",
+    "group": "photo",
+    "zh": "纪实摄影",
+    "en": "Documentary Photography"
+  },
+  {
+    "id": "typology",
+    "group": "photo",
+    "zh": "类型学摄影",
+    "en": "Photographic Typology"
+  },
+  {
+    "id": "longexp",
+    "group": "photo",
+    "zh": "长曝光摄影",
+    "en": "Long-exposure Photography"
+  },
+  {
+    "id": "cyanotype",
+    "group": "photo",
+    "zh": "蓝晒",
+    "en": "Cyanotype"
+  },
+  {
+    "id": "photogram",
+    "group": "photo",
+    "zh": "物影摄影",
+    "en": "Photogram"
+  },
+  {
+    "id": "crafts",
+    "group": "design",
+    "zh": "工艺美术运动",
+    "en": "Arts and Crafts"
+  },
+  {
+    "id": "vienna",
+    "group": "design",
+    "zh": "维也纳分离派",
+    "en": "Vienna Secession"
+  },
+  {
+    "id": "plakat",
+    "group": "design",
+    "zh": "物象海报",
+    "en": "Sachplakat"
+  },
+  {
+    "id": "isotype",
+    "group": "design",
+    "zh": "国际图形教育法",
+    "en": "Isotype"
+  },
+  {
+    "id": "psychedelic",
+    "group": "design",
+    "zh": "迷幻海报",
+    "en": "Psychedelic Posters"
+  },
+  {
+    "id": "polish",
+    "group": "design",
+    "zh": "波兰海报学派",
+    "en": "Polish School of Posters"
+  },
+  {
+    "id": "punk",
+    "group": "design",
+    "zh": "朋克自出版",
+    "en": "Punk Zine"
+  },
+  {
+    "id": "memphis",
+    "group": "design",
+    "zh": "孟菲斯设计",
+    "en": "Memphis Design"
+  },
+  {
+    "id": "riso",
+    "group": "design",
+    "zh": "孔版速印",
+    "en": "Risograph Printing"
+  },
+  {
+    "id": "flat",
+    "group": "design",
+    "zh": "扁平化设计",
+    "en": "Flat Design"
+  },
+  {
+    "id": "ink",
+    "group": "practices",
+    "zh": "水墨与设色",
+    "en": "Ink painting and color",
+    "aliases": [
+      "水墨"
+    ]
+  },
+  {
+    "id": "gongbi",
+    "group": "practices",
+    "zh": "工笔与重彩",
+    "en": "Gongbi painting"
+  },
+  {
+    "id": "ukiyo-e",
+    "group": "practices",
+    "zh": "浮世绘与木刻",
+    "en": "Ukiyo-e and woodblock prints",
+    "aliases": [
+      "木刻"
+    ]
+  },
+  {
+    "id": "painting-materials",
+    "group": "practices",
+    "zh": "绘画与材料实验",
+    "en": "Painting and mixed media"
+  },
+  {
+    "id": "illustration",
+    "group": "practices",
+    "zh": "插画与绘本",
+    "en": "Illustration and picture books"
+  },
+  {
+    "id": "photography",
+    "group": "practices",
+    "zh": "摄影与观念影像",
+    "en": "Photography and conceptual imagery"
+  },
+  {
+    "id": "character",
+    "group": "practices",
+    "zh": "角色与造型设计",
+    "en": "Character and costume design"
+  },
+  {
+    "id": "environment",
+    "group": "practices",
+    "zh": "场景与概念设计",
+    "en": "Environment and concept art"
+  },
+  {
+    "id": "still-life",
+    "group": "practices",
+    "zh": "静物与产品视觉",
+    "en": "Still life and product imagery"
+  },
+  {
+    "id": "spatial-art",
+    "group": "practices",
+    "zh": "空间与三维艺术",
+    "en": "Spatial art and 3D rendering"
+  },
+  {
+    "id": "communication",
+    "group": "practices",
+    "zh": "书籍、唱片与平面传播",
+    "en": "Covers and graphic communication"
+  },
+  {
+    "id": "sequential-images",
+    "group": "practices",
+    "zh": "连续图像与分镜",
+    "en": "Storyboards and sequential art"
+  },
+  {
+    "id": "generative-art",
+    "group": "practices",
+    "zh": "非具象与生成艺术",
+    "en": "Nonfigurative and generative art"
+  },
+  {
+    "id": "icons",
+    "group": "practices",
+    "zh": "图标与独立素材",
+    "en": "Icons and isolated assets"
+  }
+]

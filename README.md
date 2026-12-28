@@ -1,14 +1,20 @@
 <img src="plugins/atelier/assets/atelier.png" alt="Atelier" width="80" align="right">
 
-# Atelier
+# Atelier 0.7.1 · 账号插件试用版
+
+[下载 0.7.1 账号插件 ZIP](releases/v0.7.1/Atelier-Account-0.7.1.zip?raw=1) · [校验清单](releases/v0.7.1/SHA256SUMS) · [升级与使用](#安装) · [运行说明](docs/account-runtime.md)
+
+在能加载账号插件的 Codex 中，新开任意项目，选择 **@Atelier**。需要处理文件时，助手会在宿主允许的范围内获取并校验本地工具。普通 Chat 直接使用它自身的图像能力。
 
 **用对话创作和修改图片。** 说清要改的对象，或在副本上随手圈一下。换风格时延续已经确认的内容，想回退时只恢复需要的部分。
 
 Atelier is a conversational art direction and image editing skill for multimodal AI hosts. It includes an optional offline compositor, revision history and original-file recovery.
 
-[下载 v0.5.0](https://github.com/sunjay-lee/Atelier/releases/tag/v0.5.0) · [SHA256SUMS](https://raw.githubusercontent.com/sunjay-lee/Atelier/393c7c63d685b919c13a214c487dd7da091a3643/v0.5.0/SHA256SUMS) · [浏览艺术目录](plugins/atelier-chat/skills/studio/references/index.md) · [四轮试用](docs/interaction.md) · [命令参考](plugins/atelier/skills/atelier/references/workflow.md) · [开发与构建](docs/development.md) · [MITNC-1.0](LICENSE)
+[浏览艺术目录](plugins/atelier-chat/skills/studio/references/index.md) · [试用步骤](docs/interaction.md) · [命令参考](plugins/atelier/skills/atelier/references/workflow.md) · [开发与构建](docs/development.md) · [MITNC-1.0](LICENSE)
 
 ## 从一句话开始
+
+“没定方向，给我几个有区别的思路”会先得到 2～3 个选择和一项推荐。“风格你定，直接画”则直接创作。指明风格才查名称，普通题材不自动带入流派。调整时只更新点名的对象与属性，AI 的建议要经过用户确认才作为要求沿用。
 
 > 画一幅横向插画。清晨的港口有两座灯塔，近处漂着一只橘色浮标。不加文字。
 
@@ -24,7 +30,7 @@ Atelier is a conversational art direction and image editing skill for multimodal
 
 [120 个艺术方向](plugins/atelier-chat/skills/studio/references/index.md)分 10 组，包括艺术运动、地域传统、审美观念和视觉技法。每个方向有中英文名称、创作观察、研究问题与作品或背景资料链接。另有 [14 类媒介与实践](plugins/atelier-chat/skills/studio/references/practices.md)。可以点名、混合、自定，或交给 AI 选择。
 
-[色彩、构图、光影、情绪](plugins/atelier-chat/skills/studio/references/axes.md)分别管理，各提供 16 个参考词。可以只说一项，也可以完全用自己的话描述。旧版仍可从 [v0.4.0](https://github.com/sunjay-lee/Atelier/releases/tag/v0.4.0) 下载。
+[色彩、构图、光影、情绪](plugins/atelier-chat/skills/studio/references/axes.md)分别管理，各提供 16 个参考词。可以只说一项，也可以完全用自己的话描述。
 
 > 用青绿山水和新地形摄影的视角画一座水库。保持低饱和，水平展开，光线柔和，气氛克制。画面无文字。
 
@@ -34,62 +40,29 @@ Atelier is a conversational art direction and image editing skill for multimodal
 
 ## 安装
 
-按使用环境选一种。已安装旧版时，先确认当前对话调用的插件名和来源，避免同时启用多个同名副本。
+1. 保留旧工程和旧安装包。下载本页的 **Atelier-Account-0.7.1.zip**，保持 ZIP 原样。
+2. 在 ChatGPT 网页的「插件」里打开现有 Atelier。手动上传的版本有「上传新版本」时，选择这份 ZIP。首次导入时用「添加 ZIP 文件」。来源托管的插件按原来源更新。入口和权限取决于账号及工作区，详见 [OpenAI 插件帮助](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt)。请避免同时启用多个同名副本。
+3. 在能选择该插件的新 Codex 对话中输入「@Atelier 自检当前版本，精确查询水墨与木刻，先不画」。账号插件 0.7.1 只调整显示名，运行包自检仍为 0.7.0。成功时能给出脚本位置、离线渲染和两项结果。日常创作可直接提需求。
 
-| 使用场景 | 对应入口 | 包含的能力 |
-| --- | --- | --- |
-| Codex，或支持 Agent Plugins 且能执行随包工具的环境 | [完整版插件 ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/393c7c63d685b919c13a214c487dd7da091a3643/v0.5.0/Atelier-Plugin-0.5.0.zip) 或下面的插件市场命令 | 艺术指导、宿主生图、工程分层、精确合成、版本和导出 |
-| 普通 ChatGPT 聊天，账号支持个人插件导入时 | [Atelier Chat ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/393c7c63d685b919c13a214c487dd7da091a3643/v0.5.0/Atelier-Chat-0.5.0.zip) | 纯文字技能和参考资料，使用聊天原生生图、编辑与下载能力 |
-| 支持 Agent Skills 的工具 | [独立 Skill ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/393c7c63d685b919c13a214c487dd7da091a3643/v0.5.0/Atelier-Skill-0.5.0.zip) | 完整 Skill，含可选的本地安装器和离线工具 |
+账号 ZIP 同时提供 Codex 的按需执行说明和普通 Chat 的原生工作流。无需逐机运行安装器、注册 npm、设置 MCP 或进入专门的画室项目。Windows 与 Linux 仍须有受支持的执行环境，冷启动需要网络和写入缓存的权限。首次请求可能触发宿主审批。新云端容器可能需要重新下载。
 
-### Codex 插件市场
+账号是否会在另一个客户端、工作区或云端任务中提供此插件，由平台决定。个人导入生成的是独立副本，GitHub 后续更新不会直接改变已导入的版本。若宿主没有提供插件或禁止运行命令，技能不能自行加载或越过限制。详细的执行条件、缓存、隐私和离线行为见 [运行说明](docs/account-runtime.md)。
 
-支持插件市场命令的 Codex CLI 可直接从此仓库安装。
+### 可选的其他入口
 
-```sh
-codex plugin marketplace add sunjay-lee/Atelier --ref v0.5.0
-codex plugin add atelier@atelier-tools
-codex plugin list
-```
+- 能使用账号插件时，不需要其他入口。离线部署者可使用 [本机包](tools/local/README.md)。开发者可构建 [npm 包](docs/npm.md) 或使用独立 Skill、完整版插件、纯聊天版和单文件指南。构建方式见 [开发文档](docs/development.md)。
+- 仅使用本地市场的 Codex CLI 可运行 `codex plugin marketplace add sunjay-lee/Atelier --ref v0.7.1` 和 `codex plugin add atelier@atelier-tools`。该来源包含完整随包脚本，作用于配置它的执行环境。
 
-也可在仓库根目录用 `codex plugin marketplace add .` 添加本地来源。启用后开一个新对话，选择 Atelier 或直接描述想做的图。安装到某个 Codex 环境只影响该环境。市场只列出完整版，以免普通聊天版重复触发。
-
-**从固定的旧版本升级**　若先前用 `--ref v0.4.0` 添加过本仓库，直接再添加新标签可能提示市场来源冲突。先用 `codex plugin marketplace list --json` 核实 `atelier-tools` 确实指向 `https://github.com/sunjay-lee/Atelier.git`。仅在这种情况下使用下面的命令移除旧市场登记、注册新标签并重新启用插件。手动导入 ZIP 或复制独立 Skill 的用户无需执行这些命令。
+**从固定的旧版本升级**　若先前用旧标签或试用分支添加过本仓库，直接再添加新标签可能提示市场来源冲突。先用 `codex plugin marketplace list --json` 核实 `atelier-tools` 确实指向 `https://github.com/sunjay-lee/Atelier.git`。仅在这种情况下使用下面的命令移除旧市场登记、注册新标签并重新启用插件。手动导入 ZIP 或复制独立 Skill 的用户无需执行这些命令。
 
 ```sh
 codex plugin marketplace remove atelier-tools
-codex plugin marketplace add sunjay-lee/Atelier --ref v0.5.0
+codex plugin marketplace add sunjay-lee/Atelier --ref v0.7.1
 codex plugin add atelier@atelier-tools
 codex plugin list
 ```
 
-看到已启用的 `atelier@atelier-tools` 版本为 `0.5.0` 后，在新对话中试问“目前有几个独立艺术方向？请单独列出光影参考”。
-
-### ChatGPT 网页与手机
-
-在 ChatGPT 网页的「插件」中，如果有「添加 ZIP 文件」，导入上表中对应的**插件 ZIP**。已有手动上传的同名插件时，进入插件详情查看是否提供「上传新版本」。导入后在新对话选择对应插件。GitHub 自动生成的源码包不能当作插件 ZIP 导入。
-
-个人插件导入的是副本，GitHub 发布不会自动更新副本。可用入口取决于账号、工作区、客户端和对话模式。手机上是否能看到插件、生成结果能否自动进入图库，都由平台决定。详见 [ChatGPT 插件说明](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) 和 [Codex 插件打包文档](https://developers.openai.com/plugins/build/plugins)。
-
-### 没有插件入口时
-
-可下载[单文件创作指南 TXT](https://raw.githubusercontent.com/sunjay-lee/Atelier/393c7c63d685b919c13a214c487dd7da091a3643/v0.5.0/Atelier-Guide-0.5.0.txt)。在支持文件的项目里添加这份资料，或直接附在对话中。它包含聊天版的工作方法、120 个艺术方向、14 类实践和四项参考。若在网页上直接看到文本，可用浏览器的保存功能保留为 TXT。
-
-> 请参考项目里的 Atelier 指南，比较侘寂和新地形摄影。只讨论创作思路，先不用画。
-
-这份资料不安装插件。项目外的新对话不一定能读取它，实际生图与改图依赖平台能力。
-
-### 独立 Skill
-
-解压后在包含 `atelier/` 的目录执行。也可直接复制 [完整 Skill 目录](plugins/atelier/skills/atelier/) 到宿主指定的技能目录。
-
-```sh
-node atelier/scripts/install.cjs codex --dry-run
-node atelier/scripts/install.cjs codex
-node atelier/scripts/install.cjs codex --check
-```
-
-默认示例的目标是用户目录下的 `.agents/skills/atelier`。将 `codex` 换为 `project` 只装到当前项目，`codex-home` 安装到 `CODEX_HOME/skills`，另有 `gemini` 和 `claude` 目录选项。安装器会保留内容不同的现有版本。升级前请备份并移走旧目录。其他宿主是否能执行技能、调用图片工具，取决于其实际支持情况与适用许可。
+确认本地市场的 `atelier@atelier-tools` 已启用且运行包为 `0.7.0` 后，在新对话中试问“目前有几个独立艺术方向？请单独列出光影参考”。
 
 ## 工作方式
 
@@ -107,6 +80,6 @@ node atelier/scripts/install.cjs codex --check
 
 ## 授权
 
-Atelier 原创部分采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)，[上游版本](https://github.com/the-shop/mitnc/tree/v1.0)。采用此协议公开源码。符合授权条件的独立用户可按条款使用、修改、分发和商用。第 2 条对 Anthropic 等定义的排除方及转授设有限制。该协议不符合 [OSI 开源定义](https://opensource.org/osd) 中的无歧视要求。请以许可全文为准。
+Atelier 原创部分采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)，[上游版本](https://github.com/the-shop/mitnc/tree/v1.0)。本试用包沿用原许可。符合授权条件的独立用户可按条款使用、修改、分发和商用。第 2 条对 Anthropic 等定义的排除方及转授设有限制。该协议不符合 [OSI 开源定义](https://opensource.org/osd) 中的无歧视要求。请以许可全文为准。
 
 第三方字体、渲染器和解码器保留[各自的许可](THIRD_PARTY_NOTICES.md)。项目许可不替代输入素材、模型服务或输出图像的权利判断。

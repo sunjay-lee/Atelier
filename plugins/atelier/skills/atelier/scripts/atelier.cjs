@@ -9,22 +9,26 @@ const R = require('./render.cjs'),
   L = require('./language.cjs');
 const { Atelier: A, Studio: S, Director: D } = globalThis;
 const { ok } = S,
-  version = '0.5.0',
+  version = '0.7.0',
   Catalog = require('./catalog.cjs'),
+  Decision = require('./decision.cjs'),
   Archive = require('./archive.cjs'),
   C = require('./continuity.cjs');
 const help = [
   'Atelier ' + version + ' · 在宿主对话中创作与修改图像',
   'node scripts/atelier.cjs doctor',
-  'node scripts/atelier.cjs styles [关键词] [--group art|practices|分类] [--compact]',
+  'node scripts/atelier.cjs styles [关键词] [--exact] [--group art|practices|分类] [--compact]',
+  'node scripts/atelier.cjs direct [INPUT] --say "本轮要求" [--intent delta.json] [--apply] [--out DIR]',
+  'node scripts/atelier.cjs record INPUT --intent delta.json [--base referenceId] [--board 1]',
   'node scripts/atelier.cjs axes [关键词] [--axis color|composition|light|mood] [--compact]',
   'node scripts/atelier.cjs create scene.json [--asset id=local.png] [--out DIR]',
   'node scripts/atelier.cjs import INPUT [--board 1] [--sheet] [--out DIR]',
   'node scripts/atelier.cjs inspect INPUT',
-  'node scripts/atelier.cjs brief INPUT [--board 1] [--to N]',
+  'node scripts/atelier.cjs brief INPUT [--board 1] [--to N] [--details]',
   'node scripts/atelier.cjs reference INPUT [--board 1] [--out DIR]',
   '在 preserve、create、import、edit、restore、add 时可分别用 --keep、--style、--color、--composition、--light、--mood 记录创作意图。省略沿用，空字符串解除该项。',
-  '在 edit、restore 中传 --base referenceId 核对当前画面与参考图是否仍匹配。',
+  '在 edit、restore、record、direct 中传 --base referenceId 核对当前画面与参考图是否仍匹配。',
+  'direct 默认仅预演，--apply 只运行确定性操作。记录本轮意图可传 --intent 增量数组或 JSON 文件。',
   'node scripts/atelier.cjs select INPUT --mark marked.png [--frame x,y,w,h] [--out DIR]',
   'node scripts/atelier.cjs edit INPUT --say "要求" [--mark file | --selection file | --id id] [--scope object|mask]',
   'node scripts/atelier.cjs edit INPUT --plan plan.json | --image result.png [--space board|layer|crop] [--crop-bounds x,y,w,h] [--feather N]',
@@ -49,6 +53,7 @@ config.feather = { type: 'string' };
 config.pad = { type: 'string' };
 for (const key of [
   'base',
+  'intent',
   ...C.fields,
   'group',
   'axis',
@@ -78,7 +83,18 @@ for (const key of [
 ])
   config[key] = { type: 'string' };
 for (const key of ['asset', 'font', 'id']) config[key] = { type: 'string', multiple: true };
-for (const key of ['help', 'all', 'compare', 'sheet', 'expand', 'all-boards', 'compact'])
+for (const key of [
+  'help',
+  'apply',
+  'details',
+  'exact',
+  'all',
+  'compare',
+  'sheet',
+  'expand',
+  'all-boards',
+  'compact',
+])
   config[key] = { type: 'boolean' };
 const read = (file, limit = 192 * 1024 * 1024) => {
   const st = fs.statSync(file);
@@ -260,12 +276,172 @@ function saveSelection(work, sel, out, pad = 0) {
     ...paths,
     board: sel.board,
     revision: sel.revision,
+    referenceId: sel.referenceId,
     allowed: sel.allowed,
     ambiguous: sel.ambiguous,
     method: sel.method,
     regions: sel.regions.map(({ runs, ...g }) => g),
     cropBounds: crop,
   };
+}
+// Prepare only the clean inputs needed for this request. The host performs
+// visual grounding and generation; the returned prompt is not a receipt.
+function direct(work, o) {
+  const say = o.say?.trim();
+  ok(say, '请提供本轮创作或修改要求');
+  const allowed = [
+    'say',
+    'apply',
+    'intent',
+    'out',
+    'board',
+    'base',
+    'mark',
+    'selection',
+    'frame',
+    'box',
+    'ellipse',
+    'polygon',
+    'mask',
+    'pad',
+    'region',
+    'id',
+    'ids',
+    'all',
+    'unlock',
+    'font',
+    ...C.fields,
+  ];
+  ok(
+    Object.keys(o).every((k) => allowed.includes(k)),
+    'direct 不接受该参数，请使用 edit 执行指定操作',
+  );
+  const marked = ['mark', 'selection', 'box', 'ellipse', 'polygon', 'mask'].some((k) => o[k] != null);
+  if (!work) {
+    ok(
+      Object.keys(o).every((k) => ['say', 'intent', ...C.fields].includes(k)),
+      '修订需要提供当前工程或图片',
+    );
+    return Decision.prepare(say, o);
+  }
+  const location = L.locate(work, say, o.board);
+  const flags = { selection: marked, box: !!location.box };
+  let board = location.board;
+  let d = M.boardOf(work, board);
+  let planned = Decision.prepare(say, o, d, flags);
+  if (o.apply) ok(planned.route === 'deterministic', '只可直接执行明确的确定性修改，请先检查本轮范围');
+  if (['options', 'consult', 'clarify', 'recover'].includes(planned.route)) return planned;
+  // A previous selection can be stale by design when the user goes global.
+  const global = planned.route === 'global';
+  let sel = null;
+  if (!global && planned.route !== 'record') {
+    sel =
+      locate(work, { ...o, board: o.board || (location.explicit ? board : undefined) }) ||
+      (location.box ? M.region(work, board, { box: location.box }) : null);
+    if (sel && board !== sel.board) {
+      ok(!o.board && !location.explicit, '指定画板和选区不匹配，请核对范围');
+      board = sel.board;
+      d = M.boardOf(work, board);
+      planned = Decision.prepare(say, o, d, flags);
+      if (o.apply) ok(planned.route === 'deterministic', '选区所在画板需要重新确认操作方式');
+    }
+  }
+  const { referenceId } = C.describe(d, board, M.digest(d));
+  ok(o.base === undefined || o.base === referenceId, '参考图版本已变化，请重新定位');
+  const next = { board, base: referenceId };
+  const result = { ...planned, board, referenceId, next };
+  if (planned.route === 'record') return { ...result, next: { ...next, action: 'record' } };
+  const history = /^(?:请|帮我)?(撤销|重做|undo|redo)(?:上一步|上次修改)?[。！.!]?$/i.exec(say);
+  if (history) {
+    ok(
+      !marked && !o.intent && !C.fields.some((k) => o[k] !== undefined),
+      '撤销或重做使用该画板快照，不同时改变选区或意图',
+    );
+    next.action = /^(撤销|undo)$/i.test(history[1]) ? 'undo' : 'redo';
+    if (o.apply)
+      return {
+        phase: planned.phase,
+        route: planned.route,
+        ...saveWork({ ...O.step(work, board, next.action === 'undo' ? -1 : 1), navigation: true }, o),
+      };
+    return result;
+  }
+  if (global) {
+    next.action = d.layers.length === 1 && d.layers[0].type === 'image' ? 'edit' : 'layer-or-branch';
+    next.scope = 'object';
+    next.space = 'board';
+    if (marked) result.ignoredSelection = true;
+  } else {
+    const local = planned.route === 'local';
+    const action = Decision.actions(say);
+    const flat = d.layers.length === 1 && d.layers[0].type === 'image';
+    const areaTone =
+      flat &&
+      Decision.tone.test(action) &&
+      (sel ||
+        (!Decision.whole.test(action) &&
+          (Decision.local.test(action) || /左侧|右侧|左边|右边|背景|前景|天空|人物/.test(action))));
+    const strict = local || !!location.box || Decision.boundary.test(say) || areaTone;
+    next.scope = strict ? 'mask' : 'object';
+    next.action = strict && !sel ? 'locate' : 'edit';
+    if (!sel && local) delete result.handoff;
+    if (sel || !local) {
+      try {
+        const parts = Decision.clauses(location.msg);
+        const compound =
+          parts.length > 1 &&
+          !o.ids &&
+          !sel &&
+          !strict &&
+          !local &&
+          parts.every((q) => /移|改|换|调|旋转|放大|缩小|隐藏|显示|设为/.test(q));
+        const restore = !sel && !strict && !local && parts.length === 1 && /还原|恢复|退回/.test(parts[0]);
+        const plan = compound || restore ? L.shortcut(d, parts, o) : undefined;
+        if (plan) Object.assign(next, plan);
+        else if (compound) next.action = 'plan';
+        else next.ids = L.resolve(d, sel, o.ids, location.msg, { all: o.all, unlock: o.unlock }).ids;
+      } catch (e) {
+        if (/多个|不一致|不匹配|确认|锁定/.test(e.message))
+          return {
+            phase: 'revise',
+            route: 'clarify',
+            reason: e.message,
+            board,
+            referenceId,
+            styles: planned.styles,
+          };
+        if (sel || o.ids) throw e;
+        next.action = 'locate';
+      }
+    }
+    if (local && sel) {
+      next.space = 'crop';
+      Decision.handoff(say, result, next.ids);
+    }
+  }
+  if (o.apply) {
+    ok(['edit', 'restore'].includes(next.action), '请先核对目标或由宿主给出完整的结构化方案');
+    const edit = O.edit(work, {
+      ...o,
+      selection: sel,
+      board,
+      base: referenceId,
+      scope: next.scope,
+      proposal: next.proposal,
+      restore: next.to,
+      ...(next.to ? { ids: next.ids } : {}),
+    });
+    return { phase: planned.phase, route: planned.route, ...saveWork(edit, o) };
+  }
+  if (o.out) {
+    if (sel) result.files = saveSelection(work, sel, o.out, Number(o.pad || 0));
+    else {
+      const bytes = R.toPNG(R.render(d));
+      result.files = output(o.out, work.title + '-参考图', { reference: ['reference.png', bytes] });
+      Archive.verified(result.files.reference, bytes);
+    }
+  }
+  return result;
 }
 function summary(work) {
   return {
@@ -327,12 +503,26 @@ function saveWork(result, o) {
   const { work, audit, before, after } = result;
   const d = work.docs[work.index],
     info = summary(work);
+  if (
+    !audit &&
+    (d.history.length || d.future.length) &&
+    (o.intent || C.fields.some((k) => o[k] !== undefined))
+  )
+    return saveWork(O.record(work, work.index + 1), o);
   C.update(d, o);
+  if (C.snapshot(d).intent && !result.nativeOriginal && !result.imported && !result.navigation) {
+    const failed = C.review(d).failed;
+    ok(
+      !failed.length,
+      '硬约束未满足，未写入新成图。请核对 ' + failed.map((v) => v.target || v.field).join('、'),
+    );
+  }
   const proof = after || R.render(d);
   const files = {
     project: ['work.atelier.json', JSON.stringify(work)],
     proof: ['proof.png', R.toPNG(proof)],
   };
+  if (result.auditMask) files.mask = ['mask.png', R.toPNG(M.maskImage(d, result.auditMask))];
   if (o.compare && before) files.comparison = ['comparison.png', R.toPNG(R.join([before, proof]))];
   if (o.sheet)
     files.sheet = ['sheet.png', R.toPNG(R.join(work.docs.map((a) => (a === d ? proof : R.render(a)))))];
@@ -340,6 +530,8 @@ function saveWork(result, o) {
   if (o.zip) files.zip = Archive.zipImage(files.original[1]);
   const report = {
     ...info,
+    runtime: { version, node: process.versions.node },
+    baseReferenceId: result.baseReferenceId ?? o.base,
     ...C.describe(d, info.board, M.digest(d)),
     audit,
     change: audit ? d.notes?.[d.history.length - 1] : undefined,
@@ -397,14 +589,23 @@ async function run(argv) {
   });
   const [command, input, ...extra] = positionals;
   if (!command || o.help || command === 'help') return { help };
-  if (o.base !== undefined) ok(['edit', 'restore'].includes(command), '参考图校验只能用于 edit 或 restore');
-  if (C.fields.some((k) => o[k] !== undefined))
+  if (o.base !== undefined)
+    ok(['edit', 'restore', 'record', 'direct'].includes(command), '参考图校验只能用于修改或记录');
+  if (o.intent !== undefined || C.fields.some((k) => o[k] !== undefined))
     ok(
-      ['preserve', 'create', 'import', 'edit', 'restore', 'add'].includes(command),
+      ['preserve', 'create', 'import', 'edit', 'restore', 'add', 'record', 'direct'].includes(command),
       '本操作不接受保留内容或视觉方向',
     );
   if (command === 'styles' || command === 'axes') return Catalog.lookup(command, positionals.slice(1), o);
   ok(o.group === undefined && o.axis === undefined, '--group 和 --axis 仅供查询');
+  if (o.intent !== undefined) {
+    o.intent = json(o.intent);
+    ok(Array.isArray(o.intent) && o.intent.length, '需要意图变更数组');
+  }
+  if (o.apply) ok(command === 'direct' && input, '--apply 需要 direct 和当前工程');
+  if (o.details) ok(command === 'brief', '--details 只用于查看意图');
+  if (o.exact) ok(command === 'styles', '--exact 只用于风格查询');
+  if (command === 'direct' && !input) return direct(null, o);
   await R.init();
   for (const p of o.font || []) R.addFont(p);
   if (command === 'doctor') {
@@ -422,11 +623,17 @@ async function run(argv) {
     );
     const test = O.edit(w, { ids: ['t'], say: '向左移 10 像素' });
     ok(test.audit.changed > 0 && test.audit.outside === 0, '像素审计失败');
+    const named = Catalog.lookup('styles', ['水墨 × 木刻'], { exact: true });
+    ok(named.count === 2 && !named.unmatched.length, '精确名称索引不完整');
     return {
-      skill: 'atelier',
+      skill: path.basename(path.resolve(__dirname, '..')) === 'atelier-local' ? 'atelier-local' : 'atelier',
+      entry: fs.realpathSync(__filename),
+      platform: process.platform,
+      exactStyles: true,
       version,
       ok: true,
       node: process.versions.node,
+      nodePath: process.execPath,
       render: 'offline',
       chinese: true,
       scopeAudit: true,
@@ -444,7 +651,9 @@ async function run(argv) {
   if (command === 'candidates') return Archive.candidates(input, read);
   if (command === 'preserve') {
     ok(
-      Object.keys(o).every((k) => ['out', 'title', 'zip', 'expected-size', ...C.fields].includes(k)),
+      Object.keys(o).every((k) =>
+        ['out', 'title', 'zip', 'expected-size', 'intent', ...C.fields].includes(k),
+      ),
       '原件保存仅支持图片文件、名称和新目录及下载校验选项',
     );
     const data = read(input);
@@ -479,16 +688,24 @@ async function run(argv) {
   const work = readWork(input, o.title),
     n = o.board || work.index + 1;
   M.boardOf(work, n);
+  if (command === 'direct') return direct(work, o);
   if (command === 'inspect') return inspect(work, o.compact);
   if (command === 'brief') {
     ok(
-      Object.keys(o).every((k) => ['board', 'to'].includes(k)),
+      Object.keys(o).every((k) => ['board', 'to', 'details'].includes(k)),
       '只读创作记录只接受画板和版本',
     );
     const d = M.boardOf(work, n);
     const currentVersion = d.history.length + 1;
     const version = o.to === undefined ? currentVersion : Number(o.to);
-    return { board: n, currentVersion, version, guidance: C.at(d, version) };
+    const state = C.snapshot(d, version);
+    return {
+      board: n,
+      currentVersion,
+      version,
+      ...state,
+      ...(o.details ? { intent: C.details(state) } : {}),
+    };
   }
   if (command === 'reference') {
     ok(
@@ -503,14 +720,22 @@ async function run(argv) {
   if (command === 'import') {
     work.index = n - 1;
     if (o.title) work.title = o.title;
-    return saveWork({ work }, o);
+    return saveWork({ work, imported: true }, o);
+  }
+  if (command === 'record') {
+    ok(
+      Object.keys(o).every((k) => ['board', 'out', 'intent', 'base', ...C.fields].includes(k)),
+      '只记录创作意图，不接受图像操作',
+    );
+    ok(o.intent || C.fields.some((k) => o[k] !== undefined), '未提供意图变更');
+    return saveWork(O.record(work, n, o.base), o);
   }
   if (command === 'export') return exportWork(work, n, o);
   if (command === 'select')
     return saveSelection(work, locate(work, o) || fromLanguage(work, o), o.out, Number(o.pad || 0));
   if (command === 'add') return saveWork(O.add(work, n, json(o.layers || '[]'), bindAssets(o.asset)), o);
   if (command === 'undo' || command === 'redo')
-    return saveWork(O.step(work, n, command === 'undo' ? -1 : 1), o);
+    return saveWork({ ...O.step(work, n, command === 'undo' ? -1 : 1), navigation: true }, o);
   if (command === 'edit' || command === 'restore') {
     const selection = locate(work, o);
     if (command === 'restore') ok(o.to != null, '还原需要 --to 目标版本，初版为 1');
@@ -546,4 +771,4 @@ if (require.main === module)
       console.error(JSON.stringify({ ok: false, error: msg }));
       process.exitCode = 1;
     });
-module.exports = { run, readWork };
+module.exports = { run, readWork, version };

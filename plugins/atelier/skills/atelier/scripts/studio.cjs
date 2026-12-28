@@ -61,6 +61,7 @@
             reply: textOnly(x?.reply),
             method: textOnly(x?.method, 60),
             ...(x?.guidance != null ? { guidance: C.clean(x.guidance) } : {}),
+            ...(x?.intent != null ? { intent: C.readIntent(x.intent) } : {}),
             ids: Array.isArray(x?.ids) ? x.ids.filter((k) => typeof k === 'string') : [],
           }))
         : [];
@@ -76,6 +77,7 @@
         revision: rev,
         notes: log,
         ...(d.guidance != null ? { guidance: C.clean(d.guidance) } : {}),
+        ...(d.intent != null ? { intent: C.readIntent(d.intent) } : {}),
       };
     });
     m.sel = m.docs.map((d, i) => pick(d, value.sel?.[i])?.id || '');
@@ -127,6 +129,9 @@
   function validateSet(d, a, set) {
     ok(obj(set) && Object.keys(set).length, '修改内容为空');
     const numbers = {
+      w: [1, d.width * 2],
+      h: [1, d.height * 2],
+      r: [1, Math.max(d.width, d.height)],
       x: [0, d.width],
       y: [0, d.height],
       scale: [0.01, 8],
@@ -141,6 +146,9 @@
         [
           'x',
           'y',
+          'w',
+          'h',
+          'r',
           'scale',
           'rotation',
           'opacity',
@@ -156,6 +164,10 @@
       );
       if (['text', 'size', 'spacing', 'family', 'weight'].includes(k))
         ok(a.type === 'text', '只有文字可使用该操作');
+      if (['w', 'h', 'r'].includes(k)) {
+        ok(a.type === (k === 'r' ? 'circle' : 'rect'), '宽高只适用于矩形，半径只适用于圆形');
+        ok(!a.patches?.length, '局部修饰已固定在图层上，请按比例缩放');
+      }
       if (k === 'fill') ok(a.type !== 'image', '请使用圈内着色修改图片');
       if (k === 'text') ok(typeof v === 'string' && v.trim().length && v.length <= 1500, '请提供有效文字');
       if (own(numbers, k))
@@ -405,7 +417,9 @@
   // Only a color immediately qualifying the source noun narrows a target.
   // Generic names accept neighboring shades. Specific swatches remain exact.
   const shapeColor = new RegExp(
-    '(' + colorWords + ')色?的?(?:小方块|方块|方形|长条|色条|长方形|圆形|圆点|圆盘|圆圈|圆球|圆环|圆|横条)',
+    '(' +
+      colorWords +
+      ')色?的?(色块|小方块|方块|方形|长条|色条|长方形|圆形|圆点|圆盘|圆圈|圆球|圆环|圆|横条|标题|文字|文案|题名)',
   );
   function sourceColor(text) {
     const match = text.match(shapeColor);
@@ -460,7 +474,8 @@
     else if (/舞者|人物|人像|衣袖|衬衫|衣服|头发|剪影|舞步|dancer|照片/.test(s))
       list = list.filter((l) => l.type === 'image');
     else if (/背景|底色|纸张|底纸/.test(s)) list = list.filter((l) => l.id === 'paper');
-    else if (/方块|方形|色块|小方|square/i.test(s))
+    else if (/色块/.test(s)) list = list.filter((l) => l.type === 'rect' && l.id !== 'paper');
+    else if (/方块|方形|小方|square/i.test(s))
       list = list.filter((l) => l.type === 'rect' && l.w === l.h && l.id !== 'paper');
     else if (
       /黑圆|圆形|圆圈|圆点|圆盘|圆球|圆心|圆环|大圆|circle/i.test(s) ||
@@ -504,6 +519,16 @@
         /[，。；,、;]?\s*(?:除.+?以外|其余|其他|其它|剩下的|位置|大小|角度|文字|颜色|标题|背景|别的)(?:部分|都|的|保持|一律|也|全部|元素|内容|地方)*(?:不变|不动|别动|不要动|别改|不要改|不改|原样)[。！\s]*$/,
         '',
       );
+    // Resolve a source color before parsing the requested changes. Keep
+    // quoted lettering and explicit destination colors intact.
+    const original = sourceColor(t.split(/[「“『《"']/u)[0]);
+    if (original && layers.every((l) => l.type !== 'image')) {
+      ok(
+        layers.every((l) => colorMatch(l.fill, original)),
+        '原色与目标不一致，请核对对象',
+      );
+      t = t.replace(shapeColor, (_, color, noun) => noun);
+    }
     const update = (fn) => ops.forEach((o, i) => fn(o.set, layers[i]));
     const textMatch = t.match(
       /(?:标题|题名|文字|文案|内容|字样|字|文本)?(?:从[「“《『"'][^」”》』"']+[」”》』"']|[「“《『"'][^」”》』"']+[」”》』"'])?(?:改成|换成|换为|写成|改为|设为|替换为|替换成|变成|写上|叫作)[\s：:]*[「“《『"']([^」”》』"']+)[」”》』"']/,
@@ -570,7 +595,11 @@
       }[old[3]];
       const prior = A.at(d, idx);
       update((s, a) => {
-        for (const f of fields) if (pick(prior, a.id)?.[f] != null) s[f] = pick(prior, a.id)[f];
+        const keys =
+          old[3] === '大小' && !a.patches?.length
+            ? [...fields, ...(a.type === 'rect' ? ['w', 'h'] : a.type === 'circle' ? ['r'] : [])]
+            : fields;
+        for (const f of keys) if (pick(prior, a.id)?.[f] != null) s[f] = pick(prior, a.id)[f];
       });
       return { revision: r.revision, ops };
     }
@@ -580,6 +609,11 @@
         return '';
       });
     };
+    take(/(宽度|高度|半径)(?:改成|改为|调成|调为|设为|为)?(\d+(?:\.\d+)?)(?:像素|px)?/g, (_, k, n) =>
+      update((s, a) => {
+        s[{ 宽度: 'w', 高度: 'h', 半径: 'r' }[k]] = round(Number(n) / (a.scale ?? 1));
+      }),
+    );
     const direction = {
       左: [-1, 0],
       右: [1, 0],
@@ -717,6 +751,9 @@
       f = (n) => Number(n.toFixed(2)),
       names = {
         text: '文字',
+        w: '宽度',
+        h: '高度',
+        r: '半径',
         size: '字号',
         weight: '字重',
         spacing: '字距',

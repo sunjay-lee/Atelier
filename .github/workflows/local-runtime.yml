@@ -1,0 +1,61 @@
+name: Atelier local runtime
+
+on:
+  push:
+    branches: [trial/atelier-v0.7.0]
+    paths-ignore: ['README.md', 'CHANGELOG.md', 'docs/**', 'releases/**/*.zip', 'releases/**/SHA256SUMS']
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts
+      - run: npm run build:account
+      - name: Download pinned runtime from the packaged account skill in two empty projects
+        run: python tools/portable/smoke.py
+      - run: node tools/test.mjs portable
+      - run: npm test
+      - run: npm run build:local
+      - name: Install and verify the packaged skill in an isolated home
+        shell: python
+        run: |
+          import os
+          import subprocess
+          import tempfile
+          import zipfile
+          from pathlib import Path
+
+          archive, = Path("dist").glob("Atelier-Local-*.zip")
+          with tempfile.TemporaryDirectory() as tmp:
+              home = Path(tmp) / "测试 用户"
+              bundle = Path(tmp) / "雾中小船 安装包"
+              home.mkdir()
+              with zipfile.ZipFile(archive) as z:
+                  z.extractall(bundle)
+              env = dict(os.environ, HOME=str(home), USERPROFILE=str(home),
+                         CODEX_HOME=str(home / ".codex"))
+              skill = home / ".agents" / "skills" / "atelier-local"
+              for args in ([], ["--check"]):
+                  subprocess.run(["node", str(bundle / "install.cjs"), *args],
+                                 cwd=home, env=env, check=True)
+                  if not (skill / "SKILL.md").is_file():
+                      raise RuntimeError(f"Missing user skill at {skill}")

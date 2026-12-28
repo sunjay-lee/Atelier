@@ -68,6 +68,14 @@ function entry(s) {
     s.url ? '[' + (s.work || '延伸阅读 · ' + s.source) + '](' + s.url + ')' : '',
   ];
 }
+// Only names and IDs are loaded on the creative path. Study notes stay in their original groups.
+emit(join(full, 'names.json'), [
+  JSON.stringify(
+    items.map(({ id, group, zh, en, aliases }) => ({ id, group, zh, en, aliases })),
+    null,
+    2,
+  ),
+]);
 emit(join(full, 'index.md'), index(false));
 emit(join(chat, 'index.md'), index(true));
 for (const [g, title] of Object.entries(groups)) {

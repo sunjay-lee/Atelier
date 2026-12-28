@@ -4,6 +4,7 @@ const R = require('./render.cjs'),
   L = require('./language.cjs');
 require('./director.cjs');
 const C = require('./continuity.cjs');
+const Decision = require('./decision.cjs');
 const { Atelier: A, Studio: S, Director: D } = globalThis;
 const { ok, clamp, round } = S;
 function layer(a, idx, assets) {
@@ -152,7 +153,7 @@ function audit(prev, next, ids, before, after, selection) {
     bounds: changed ? [x0, y0, x1 - x0 + 1, y1 - y0 + 1] : null,
   };
 }
-function complete(work, board, next, ids, selection, note = {}) {
+function complete(work, board, next, ids, selection, note = {}, restore) {
   const prev = M.boardOf(work, board);
   const before = R.render(prev),
     after = R.render(next);
@@ -168,7 +169,7 @@ function complete(work, board, next, ids, selection, note = {}) {
       ...next.notes[next.history.length - 1],
       ...note,
       ids,
-      guidance: C.current(prev),
+      ...C.inherit(prev, ids, restore),
     };
   }
   return { work: result, board, audit: report, before, after };
@@ -196,6 +197,23 @@ function add(work, board, items, assets = {}) {
     null,
     { message: '添加元素', reply: '新增 ' + layers.length + ' 项', method: 'add' },
   );
+}
+function record(work, board, base) {
+  const d = M.boardOf(work, board);
+  if (base !== undefined)
+    ok(C.describe(d, board, M.digest(d)).referenceId === base, '参考图已变化，请核对当前版本');
+  const next = {
+    ...d,
+    history: [...d.history, d.layers],
+    future: [],
+    revision: S.version(d) + 1,
+    notes: (d.notes || []).slice(0, d.history.length),
+  };
+  return complete(work, board, next, [], null, {
+    method: 'intent',
+    message: '只更新创作记录',
+    reply: '画面未修改',
+  });
 }
 function step(work, board, dir) {
   const prev = M.boardOf(work, board),
@@ -483,6 +501,11 @@ function edit(work, options = {}) {
       options.base === C.describe(d, board, M.digest(d)).referenceId,
       '参考图对应的画板、版本或保留内容已变化。请重新取得当前参考图',
     );
+  if (image && C.snapshot(d).intent)
+    ok(
+      options.base !== undefined || !!selection?.referenceId,
+      '工程已有结构化约束，回图需要当前参考图 --base 或与其绑定的选区',
+    );
   const fromPlan = Array.isArray(proposal?.ops) ? proposal.ops.map((x) => x.id) : undefined;
   const target = L.resolve(d, sel, ids || fromPlan, msg, { all: options.all, unlock });
   const chosen = target.ids;
@@ -499,6 +522,14 @@ function edit(work, options = {}) {
   const insidePhoto =
     a.type === 'image' && (detail || (a.id === 'photo' && /(?:人物|舞者|人像|背景|剪影|主体)/.test(msg)));
   ok(!insidePhoto || sel, '需要宿主根据原图和口述定位局部，按区域或蒙版执行。未改动整张图片');
+  if (
+    image &&
+    !sel &&
+    a.id === 'photo' &&
+    Decision.local.test(say) &&
+    !Decision.whole.test(Decision.actions(say))
+  )
+    throw Error('局部回图需要先定位选区，未覆盖整幅图片');
   const exact = target.command.replace(/(?:顶部|上面|下面|左边|右边|中央|中间)的/g, '');
   const paintText = exact.replace(
     /(?:黑圆|红方块|方块|圆形|标题|纸张|背景|长条|头发|衬衫|衣服|衣袖|皮肤|袖子|天空|海面|地面|底色|的)/g,
@@ -590,9 +621,12 @@ function edit(work, options = {}) {
   }
   const affected = changedIds(d, next);
   ok(affected.length, '没有可见或结构变化');
-  const result = complete(work, board, next, affected, auditMask, info);
+  const restored = strict ? undefined : (restore ?? (plan?.restore != null ? plan.restore + 1 : undefined));
+  const result = complete(work, board, next, affected, auditMask, info, restored);
+  if (auditMask) result.auditMask = auditMask;
+  result.baseReferenceId = C.describe(d, board, M.digest(d)).referenceId;
   if (image || needPaint || strict)
     ok(result.audit.changed, '圈内没有实际像素变化，请检查回图对齐和可见性');
   return result;
 }
-module.exports = { edit, step, audit, scene, fromImage, add, extent, changedIds, complete };
+module.exports = { edit, record, step, audit, scene, fromImage, add, extent, changedIds, complete };

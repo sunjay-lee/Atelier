@@ -5,7 +5,7 @@ import sys
 
 
 def pack(kind, src, dst, entries):
-    if kind not in ("plugin", "chat", "skill"):
+    if kind not in ("plugin", "chat", "skill", "local", "account"):
         raise ValueError("Unknown archive type")
     prefix = "atelier/" if kind == "skill" else ""
     members = set()
