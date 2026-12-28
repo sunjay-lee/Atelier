@@ -1,6 +1,6 @@
 # 构建与验证
 
-源码在 `main` 维护，正式版用 Git 标签固定。要复现本次发布，请检出 `v0.7.1`。独立的 [downloads](https://github.com/sunjay-lee/Atelier/tree/downloads) 分支按版本归档下载文件和校验清单。主线持续集成在 Windows 和 Linux 上运行测试，不会更新账号里的插件。
+源码在 `main` 维护，正式版用 Git 标签固定。要复现本次发布，请检出 `v0.7.2`。独立的 [downloads](https://github.com/sunjay-lee/Atelier/tree/downloads) 分支按版本归档下载文件和校验清单。主线持续集成在 Windows 和 Linux 上运行测试，不会更新账号里的插件。
 
 从仓库根目录运行。使用已维护的 Node.js LTS、npm 与 Python 3.10 或更高版本。运行插件里的合成工具只需 Node.js 18.18 以上。构建与测试默认用 `python3`，Windows 用 `python`，也可以设置 `PYTHON` 指向解释器。普通聊天版不含执行代码。
 
@@ -18,16 +18,27 @@ npm run build
 - `npm run build` 在 `dist/` 生成 Skill、完整版插件、聊天版插件、单文件参考指南与 `SHA256SUMS`。同一环境下重复构建应得到相同字节。若同名文件内容不同，先移走原有产物。ZIP 压缩实现可能随 Python 与 zlib 版本变化。
 - 从[安装说明](../README.md#安装)下载安装包与对应的校验清单，或在本地构建。下载全部文件后，在清单所在目录执行 `sha256sum -c SHA256SUMS`。macOS 使用 `shasum -a 256 -c SHA256SUMS`。只下载了单个文件时，可用 `sha256sum 文件名` 或 Windows 的 `Get-FileHash -Algorithm SHA256 文件名` 对照清单中的同名条目。
 
-## 0.7 账号版构建与验证
+## 0.7.2 账号版构建与验证
 
-`npm run build:account` 单独生成给用户导入的轻量 ZIP。仅改账号元数据时可用 package.json 中的 `atelierAccountVersion` 升级账号包。升级运行包时同步更新或移除此字段，让账号包版本跟随运行包。`npm run build:runtime` 重建运行包。`npm run build:npm` 生成可选离线包，默认禁止发布。独立的 `npm run build:local` 供需要离线部署的管理员使用。版本相同、内容不同的旧产物请移到其他目录保存。
+`npm run build:account` 单独生成给用户导入的轻量 ZIP。本次账号插件和运行包均使用根清单中的 0.7.2。仅改账号元数据时可用 package.json 中的 `atelierAccountVersion` 升级账号包。升级运行包时同步更新或移除此字段，让账号包版本跟随运行包。`npm run build:runtime` 重建运行包。`npm run build:npm` 生成可选离线包，默认禁止发布。独立的 `npm run build:local` 供需要离线部署的管理员使用。版本相同、内容不同的旧产物请移到其他目录保存。
 
 运行包的输入明确列在 `tools/portable.mjs` 中。它不包含 SKILL.md，因此可把所在的 Git 提交固定到账号插件中而不造成循环依赖。归档内只有常规文件。不同平台的压缩字节可能不同，运行时校验的是下载版本的精确摘要，测试还对照重建后的全部成员字节。
 
 1. 升版时同步修改根清单、锁文件、两个插件清单、CLI 及技能说明。用 `npm run build:runtime` 构建，把经审核的 tar.gz 保存到新版本的 `releases/v<版本>/`，先提交运行包。保留旧版地址。
-2. 用 `node tools/portable.mjs pin <运行包所在的完整提交SHA>` 生成两套启动命令。检查仓库、文件路径与摘要。命令块的源文件是 `tools/portable/boot.sh` 与 `boot.ps1`。账户 ZIP 不要求平台提供脚本目录。
-3. 用 `npm run build:account` 构建，运行 `npm test`。在一次性、可联网的干净执行器中运行 `python tools/portable/smoke.py`。它从账号 ZIP 读取实际命令，在两个空项目中冷启动并离线复用。只在确认下载、自检、版本、目录与内容后发布账号包和 SHA256SUMS。脚本不上传任何产物。
-4. 平台侧还应在目标账号更新插件，新会话核实按需执行。自动测试只覆盖可取得说明时的启动与本机工具，不代表平台已经完成安装或向其他设备同步。
+2. 用 `node tools/portable.mjs pin <运行包所在的完整提交SHA>` 生成两套启动命令。检查仓库、文件路径与摘要。命令块的源文件是 `tools/portable/boot.sh` 与 `boot.ps1`。账号 ZIP 不要求平台提供脚本目录。
+3. 用 `npm run build:account` 构建，运行 `npm test`，再按下文验证两种启动方式。确认下载、自检、版本、目录与内容后发布[账号包、运行包和 SHA256SUMS](../releases/v0.7.2/)。
+4. 手动导入过 0.7.1 的目标账号需更新一次插件，在新会话核实按需执行。新版本保留 0.7.0 运行包缓存。
+
+### 验证账号启动命令
+
+两种测试都从账号 ZIP 读取实际命令，使用独立缓存，先在空项目中联网冷启动，再切换到另一个空项目离线复用。Windows 需要 PowerShell 7（`pwsh`）和位于本地盘的临时目录。脚本不上传产物。
+
+- `python tools/portable/smoke.py` 设置 `ATELIER_PORTABLE_NODE=1` 强制使用便携版，要求 `nodeSource` 依次为 `portable-download` 和 `portable-cache`。
+- `python tools/portable/smoke.py --host` 清除强制选项，要求两次 `nodeSource` 都为 `codex`。只有系统 Node.js 的环境无法通过此项。
+
+两种测试都要求运行包的 `source` 依次为 `download`、`cache`，核对版本、摘要、两次的执行路径和“水墨 × 木刻”的精确查询结果。字段与 Windows 两种目录布局见[运行说明](account-runtime.md)。
+
+[GitHub Actions 工作流](../.github/workflows/local-runtime.yml) 在 GitHub 托管的 Windows 和 Ubuntu 执行器上将真实 Node.js 复制到模拟的 Codex 用户目录，运行 `--host` 检查。它不运行 Windows 桌面客户端，也不验证个人账号安装或跨设备同步。
 
 ## 其他回归验证
 

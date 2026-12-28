@@ -1,7 +1,7 @@
 & {
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
-$oldEncoding=[Console]::OutputEncoding
+$enc=[Console]::OutputEncoding
 $oldOpts=$env:NODE_OPTIONS
 $oldPath=$env:NODE_PATH
 $h='%%SHA256%%'
@@ -43,13 +43,13 @@ try {
       $Matches[1]
     }
     try {
-      $apps=Appx\Get-AppxPackage -Name 'OpenAI.CodexPrimaryRuntime.*' -WarningAction SilentlyContinue -ErrorAction Stop
+      $apps=Appx\Get-AppxPackage -Name 'OpenAI.CodexPrimaryRuntime.*' -WarningAction SilentlyContinue
       foreach ($app in ($apps | Sort-Object { [version]$_.Version } -Descending)) {
         if ($app.PublisherId -eq '3k8sg7r9htsxt' -and $app.InstallLocation) { $app.InstallLocation }
       }
     } catch { }
-    $profileRoot=[Environment]::GetFolderPath('UserProfile')
-    if ($profileRoot) { Join-Path $profileRoot '.cache\codex-runtimes\codex-primary-runtime' }
+    $userDir=[Environment]::GetFolderPath('UserProfile')
+    if ($userDir) { Join-Path $userDir '.cache\codex-runtimes\codex-primary-runtime' }
   }
   function Test-AtelierNode($file) {
     if ($file -notmatch '^[A-Za-z]:[\\/]' -or ![IO.File]::Exists($file)) { return $false }
@@ -59,12 +59,13 @@ try {
       if ($item.FullName.StartsWith($cwd,[StringComparison]::OrdinalIgnoreCase) -or
           $item.FullName -match '\\node_modules\\') { return $false }
       # A junction in any ancestor can move a seemingly safe path into a project.
-      if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
+      $link=[IO.FileAttributes]::ReparsePoint
+      if ($item.Attributes -band $link) { return $false }
       for ($part=$item.Directory; $part; $part=$part.Parent) {
-        if ($part.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
+        if ($part.Attributes -band $link) { return $false }
       }
-      $ok=& $file -e "const [a,b]=process.versions.node.split('.').map(Number);if(a>18||a===18&&b>=18)console.log('ok')" 2>$null
-      return ($LASTEXITCODE -eq 0 -and $ok -ceq 'ok')
+      $v=& $file -p process.versions.node 2>$null
+      return ($LASTEXITCODE -eq 0 -and [version]$v -ge [version]'18.18')
     } catch { return $false }
   }
   function Find-AtelierNode {
@@ -89,7 +90,7 @@ try {
 } finally {
   $env:NODE_OPTIONS=$oldOpts
   $env:NODE_PATH=$oldPath
-  [Console]::OutputEncoding=$oldEncoding
+  [Console]::OutputEncoding=$enc
   [IO.Directory]::Delete($w,$true)
 }
 }

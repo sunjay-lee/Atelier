@@ -1,5 +1,11 @@
 # 更新记录
 
+## 0.7.2　2026-12-28
+
+- 账号插件与运行包同步升至 0.7.2，插件简介移除“试用版”字样。手动导入 0.7.1 的用户需[更新一次账号插件](README.md#安装)。新旧缓存按版本分开，保留 0.7.0 缓存。
+- Windows 和 Linux 启动时优先查找 Codex 自带的 Node.js，再检查系统安装。两者均不可用时才使用经过校验的便携版。Windows 支持 Codex Primary Runtime 的两种 Node 目录布局。
+- 账号插件启动时分别报告 Atelier 运行包来源 `source` 和 Node 来源 `nodeSource`，并提供两者实际路径。[运行说明](docs/account-runtime.md)列出了各字段的含义。
+
 ## 0.7.1　2026-12-28
 
 - 本次正式发布包含 0.6.0 和 0.7.0 的试用功能。可从 [v0.7.1](https://github.com/sunjay-lee/Atelier/releases/tag/v0.7.1) 下载账号插件与校验清单。已导入同版账号插件的用户无需重装。

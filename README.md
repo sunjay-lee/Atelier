@@ -1,8 +1,8 @@
 <img src="plugins/atelier/assets/atelier.png" alt="Atelier" width="80" align="right">
 
-# Atelier 0.7.1
+# Atelier 0.7.2
 
-[下载 0.7.1 账号插件 ZIP](releases/v0.7.1/Atelier-Account-0.7.1.zip?raw=1) · [校验清单](releases/v0.7.1/SHA256SUMS) · [正式发布与下载](https://github.com/sunjay-lee/Atelier/releases/tag/v0.7.1) · [升级与使用](#安装) · [运行说明](docs/account-runtime.md)
+[下载 0.7.2 账号插件 ZIP](releases/v0.7.2/Atelier-Account-0.7.2.zip?raw=1) · [校验清单](releases/v0.7.2/SHA256SUMS) · [发布说明](https://github.com/sunjay-lee/Atelier/releases/tag/v0.7.2) · [升级与使用](#安装) · [运行说明](docs/account-runtime.md)
 
 在能加载账号插件的 Codex 中，新开任意项目，选择 **@Atelier**。需要处理文件时，助手会在宿主允许的范围内获取并校验本地工具。普通 Chat 直接使用它自身的图像能力。
 
@@ -40,11 +40,11 @@ Atelier is a conversational art direction and image editing skill for multimodal
 
 ## 安装
 
-**已安装账号插件 0.7.1 的用户无需重装。** 正式版与此前验证过的 0.7.1 ZIP 逐字节一致，插件简介里仍保留“试用版”字样。账号插件显示为 Atelier，运行包版本为 0.7.0，已有缓存可继续使用。
+**手动导入过 0.7.1 的用户需更新一次账号插件。** 账号插件和运行包都已升至 0.7.2。新版优先使用 Codex 自带的 Node.js，其次查找受支持的系统安装，最后才使用便携版。首次使用新运行包时按版本单独缓存，旧的 0.7.0 缓存保留，无需清理。
 
-1. 保留旧工程和旧安装包。下载本页的 **Atelier-Account-0.7.1.zip**，保持 ZIP 原样。
+1. 保留旧工程和旧安装包。下载本页的 **Atelier-Account-0.7.2.zip**，保持 ZIP 原样。
 2. 在 ChatGPT 网页的「插件」里打开现有 Atelier。手动上传的版本有「上传新版本」时，选择这份 ZIP。首次导入时用「添加 ZIP 文件」。来源托管的插件按原来源更新。入口和权限取决于账号及工作区，详见 [OpenAI 插件帮助](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt)。请避免同时启用多个同名副本。
-3. 在能选择该插件的新 Codex 对话中输入「@Atelier 自检当前版本，精确查询水墨与木刻，先不画」。账号插件 0.7.1 只调整显示名，运行包自检仍为 0.7.0。成功时能给出脚本位置、离线渲染和两项结果。日常创作可直接提需求。
+3. 在能选择该插件的新 Codex 对话中输入「@Atelier 自检当前版本，分别告诉我运行包和 Node 的来源，精确查询水墨与木刻，先不画」。确认运行包版本为 0.7.2、离线渲染可用，查询命中两种媒介。看到 `source=download` 和 `nodeSource=codex` 同时出现，表示本次下载了 Atelier 运行包，Node 来自 Codex。
 
 账号 ZIP 同时提供 Codex 的按需执行说明和普通 Chat 的原生工作流。无需逐机运行安装器、注册 npm、设置 MCP 或进入专门的画室项目。Windows 与 Linux 仍须有受支持的执行环境，冷启动需要网络和写入缓存的权限。首次请求可能触发宿主审批。新云端容器可能需要重新下载。
 
@@ -53,18 +53,18 @@ Atelier is a conversational art direction and image editing skill for multimodal
 ### 可选的其他入口
 
 - 能使用账号插件时，不需要其他入口。离线部署者可使用 [本机包](tools/local/README.md)。开发者可构建 [npm 包](docs/npm.md) 或使用独立 Skill、完整版插件、纯聊天版和单文件指南。构建方式见 [开发文档](docs/development.md)。
-- 仅使用本地市场的 Codex CLI 可运行 `codex plugin marketplace add sunjay-lee/Atelier --ref v0.7.1` 和 `codex plugin add atelier@atelier-tools`。该来源包含完整随包脚本，作用于配置它的执行环境。
+- 仅使用本地市场的 Codex CLI 可运行 `codex plugin marketplace add sunjay-lee/Atelier --ref v0.7.2` 和 `codex plugin add atelier@atelier-tools`。该来源包含完整随包脚本，作用于配置它的执行环境。
 
 **从固定的旧版本升级**　若先前用旧标签或试用分支添加过本仓库，直接再添加新标签可能提示市场来源冲突。先用 `codex plugin marketplace list --json` 核实 `atelier-tools` 确实指向 `https://github.com/sunjay-lee/Atelier.git`。仅在这种情况下使用下面的命令移除旧市场登记、注册新标签并重新启用插件。手动导入 ZIP 或复制独立 Skill 的用户无需执行这些命令。
 
 ```sh
 codex plugin marketplace remove atelier-tools
-codex plugin marketplace add sunjay-lee/Atelier --ref v0.7.1
+codex plugin marketplace add sunjay-lee/Atelier --ref v0.7.2
 codex plugin add atelier@atelier-tools
 codex plugin list
 ```
 
-确认本地市场的 `atelier@atelier-tools` 已启用且运行包为 `0.7.0` 后，在新对话中试问“目前有几个独立艺术方向？请单独列出光影参考”。
+确认本地市场的 `atelier@atelier-tools` 已启用且运行包为 `0.7.2` 后，在新对话中试问“目前有几个独立艺术方向？请单独列出光影参考”。
 
 ## 工作方式
 

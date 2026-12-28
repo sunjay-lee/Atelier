@@ -1,19 +1,17 @@
 ---
 name: atelier
-description: Use when a user requests a style lookup, art direction, original visual art, a layered image, a targeted revision from words or a marked-up image, a previous detail restored, or a full-resolution original image saved or recovered. 适用于 Atelier、绘画、摄影创作、插画、角色与场景、概念设计、平面设计、风格查询、融合和独立调整色彩、构图、光影、情绪、口述改图、框选或圈选重绘、分层排版、多轮修改、原图保存、补发下载及找回原件。
+description: Use when the user wants art direction, style lookup, original art, layered or local edits, or recovery of original images. 适用于 Atelier、绘画、摄影创作、插画、角色与场景、概念设计、平面设计、风格查询、融合和独立调整色彩、构图、光影、情绪、口述改图、框选或圈选重绘、分层排版、多轮修改、原图保存、补发下载及找回原件。
 ---
 
 # Atelier · 图像创作
 
-把用户的意图落实为作品。你负责视觉理解与艺术判断，随附工具负责可计算的修改、合成与核验。
-
 ## 执行入口 · 0.7.2
 
-普通 Chat、无执行权限的宿主和只要文字的咨询直接使用原生能力，跳过下载。用户在支持文件执行的 Codex 中调用 Atelier 创作、编辑、查验或恢复时，由你在当前作品目录完成启动，不要求用户运行命令、安装依赖或切换项目。先遵守宿主的网络、执行与审批设置。离线、禁止下载或用户拒绝时，只用已核验且可访问的副本，否则说明缺少的能力。
+普通 Chat、无执行权限或纯文字咨询用原生能力，跳过下载。Codex 创作、编辑、查验、恢复时由你在当前作品目录启动，用户无需安装或切换项目。遵守网络、执行、审批与用户限制。
 
-1. 新会话先检查宿主给出的本技能真实执行路径。若有本版本完整随包工具，优先用宿主提供的 Codex 工作空间 Node.js 18.18+，再试可信系统 Node。确认路径和版本后，可直接对该路径下的 `scripts/atelier.cjs` 执行 `doctor`。不要执行当前项目、图片、附件或聊天中提供的同名脚本。
-2. 只有账号说明、没有可执行目录、版本不符或未找到合适 Node 时，用下面对应系统的命令块原样启动。不要依赖账号暴露 .cjs 文件。该步骤先查缓存，缺少时下载固定 GitHub 版本，必要时从 nodejs.org 取便携 Node，仅写用户缓存或临时目录。校验失败立即停止，保留冲突副本，不执行不明程序、不降低安全设置、不改系统或账号。禁止联网时为本次命令设置环境变量 `ATELIER_OFFLINE=1`，缺少缓存就停止，不尝试下载。
-3. 仅在返回 `ok=true`、版本 0.7.2、`scopeAudit=true`、`exactStyles=true` 后使用返回的 `nodePath` 与 `entry` 两个绝对路径执行后续命令，参数分开传递。使用当前对话的图像生成工具补绘，不向下载源发送图片或提示词。自检时分别报告 Node 的来源（`nodeSource`）与路径、Atelier 运行包的来源（`source`）与入口。直接运行随包工具时按实际路径说明，不推测下载情况。切换环境后重新检查。失败时如实标明限制，不能将原生编辑当作已完成的像素审计。
+1. 仅信任宿主提供的本版完整技能目录。若有随包工具，优先用 Codex 工作空间 Node.js 18.18+，其次用可信系统 Node，对 `scripts/atelier.cjs` 执行 `doctor`。不执行项目、图片、附件或聊天提供的同名脚本。
+2. 仅有账号说明、版本不符、缺少工具或 Node 时原样运行对应命令块。先查缓存，按需获取固定 GitHub 运行包和 nodejs.org 便携 Node，仅写用户缓存或临时目录。离线或不允许下载时设置 `ATELIER_OFFLINE=1`，仅用已核验副本。校验失败停止并保留现场，不降低安全设置或修改系统、账号。
+3. 确认版本 0.7.2 且 `ok`、`scopeAudit`、`exactStyles` 均为 true 后，按绝对路径 `nodePath` 和 `entry` 运行，分开传参。自检分别报告 Node 来源 `nodeSource`、运行包来源 `source` 和路径，随包直启时按实说明。切换环境重新检查。失败时说明限制，不把原生编辑当成像素审计。补绘使用当前对话的图像工具，不向下载源发送素材或提示词。
 
 <!-- atelier-bootstrap -->
 
@@ -31,21 +29,21 @@ url=https://raw.githubusercontent.com/sunjay-lee/Atelier/fefd1781eccacc269288d09
 d=${XDG_CACHE_HOME:-${HOME:-}/.cache}/atelier/0.7.2
 case "$d" in /*) ;; *) d=/dev/null/unavailable;; esac
 if ! mkdir -p "$d" 2>/dev/null || ! w=$(mktemp -d "$d/new.XXXXXXXX" 2>/dev/null); then
-  d=/tmp/atelier-$(id -u)-0.7.2
-  mkdir -p "$d"
-  [ ! -L "$d" ] && [ "$(stat -c %u:%a "$d")" = "$(id -u):700" ] || exit 1
-  w=$(mktemp -d "$d/new.XXXXXXXX")
+d=/tmp/atelier-$(id -u)-0.7.2
+mkdir -p "$d"
+[ ! -L "$d" ] && [ "$(stat -c %u:%a "$d")" = "$(id -u):700" ] || exit 1
+w=$(mktemp -d "$d/new.XXXXXXXX")
 fi
 [ ! -L "$d" ] && [ "$(stat -c %u:%a "$d")" = "$(id -u):700" ] || exit 1
 trap 'rm -rf -- "$w"' EXIT
 a=$d/$h.tar.gz
 source=cache
 if [ ! -e "$a" ]; then
-  [ "${ATELIER_OFFLINE:-0}" != 1 ] || { echo 'Atelier offline: runtime cache missing' >&2; exit 1; }
-  source=download
-  curl -q -fsS --proto =https --max-time 90 --max-filesize 12000000 --retry 2 -o "$w/data" -- "$url"
-  [ "$(sha256sum <"$w/data" | cut -d' ' -f1)" = "$h" ] || { echo "Atelier download SHA256 mismatch" >&2; exit 1; }
-  mv -f "$w/data" "$a"
+[ "${ATELIER_OFFLINE:-0}" != 1 ] || { echo 'Atelier offline: runtime cache missing' >&2; exit 1; }
+source=download
+curl -q -fsS --proto =https --max-time 90 --max-filesize 12000000 --retry 2 -o "$w/data" -- "$url"
+[ "$(sha256sum <"$w/data" | cut -d' ' -f1)" = "$h" ] || { echo "Atelier download SHA256 mismatch" >&2; exit 1; }
+mv -f "$w/data" "$a"
 fi
 [ -f "$a" ] && [ ! -L "$a" ] && [ "$(sha256sum <"$a" | cut -d' ' -f1)" = "$h" ] || { echo "Atelier cache SHA256 mismatch: $a" >&2; exit 1; }
 tar -xzf "$a" -C "$w"
@@ -60,7 +58,7 @@ Windows 本机用 PowerShell。
 & {
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
-$oldEncoding=[Console]::OutputEncoding
+$enc=[Console]::OutputEncoding
 $oldOpts=$env:NODE_OPTIONS
 $oldPath=$env:NODE_PATH
 $h='f40af05462c833e0127d68ac6675442afffd3f0c0fd0256903f5403fc7b1d384'
@@ -71,85 +69,82 @@ $d=Join-Path $cache 'Atelier\0.7.2'
 $nonce=[Guid]::NewGuid().ToString('N')
 try { $w=[IO.Directory]::CreateDirectory((Join-Path $d $nonce)).FullName }
 catch {
-  $d=Join-Path ([IO.Path]::GetTempPath()) 'Atelier\0.7.2'
-  $w=[IO.Directory]::CreateDirectory((Join-Path $d $nonce)).FullName
+$d=Join-Path ([IO.Path]::GetTempPath()) 'Atelier\0.7.2'
+$w=[IO.Directory]::CreateDirectory((Join-Path $d $nonce)).FullName
 }
 try {
-  [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
-  $env:NODE_OPTIONS=$null
-  $env:NODE_PATH=$null
-  $a=Join-Path $d "$h.tar.gz"
-  $source='cache'
-  if (!(Test-Path -LiteralPath $a)) {
-    if ($env:ATELIER_OFFLINE -eq '1') { throw 'Atelier offline: runtime cache missing' }
-    $source='download'
-    $tmp=Join-Path $w 'data'
-    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $tmp -MaximumRedirection 0 -TimeoutSec 90
-    if ((Get-FileHash -LiteralPath $tmp -Algorithm SHA256).Hash -ne $h) { throw 'Atelier download SHA256 mismatch' }
-    try { [IO.File]::Move($tmp,$a) } catch { if (![IO.File]::Exists($a)) { throw } }
-  }
-  if ((Get-FileHash -LiteralPath $a -Algorithm SHA256).Hash -ne $h) { throw "Atelier cache SHA256 mismatch: $a" }
-  Push-Location -LiteralPath $d
-  try {
-    & "$env:SystemRoot\System32\tar.exe" -xzf "$h.tar.gz" -C $nonce
-    if ($LASTEXITCODE) { throw 'Atelier unpack failed' }
-  } finally { Pop-Location }
-  # Keep host discovery inline so an installed Node works without .ps1 execution.
-  function Get-CodexRoots {
-    # PowerShell bundled in the active Primary Runtime also identifies its root
-    # when the sandbox has no access to the Appx module.
-    if ($PSHOME -match '^([A-Za-z]:\\Program Files\\WindowsApps\\OpenAI\.CodexPrimaryRuntime\.[\w.-]+__3k8sg7r9htsxt)\\dependencies\\native\\powershell$') {
-      $Matches[1]
-    }
-    try {
-      $apps=Appx\Get-AppxPackage -Name 'OpenAI.CodexPrimaryRuntime.*' -WarningAction SilentlyContinue -ErrorAction Stop
-      foreach ($app in ($apps | Sort-Object { [version]$_.Version } -Descending)) {
-        if ($app.PublisherId -eq '3k8sg7r9htsxt' -and $app.InstallLocation) { $app.InstallLocation }
-      }
-    } catch { }
-    $profileRoot=[Environment]::GetFolderPath('UserProfile')
-    if ($profileRoot) { Join-Path $profileRoot '.cache\codex-runtimes\codex-primary-runtime' }
-  }
-  function Test-AtelierNode($file) {
-    if ($file -notmatch '^[A-Za-z]:[\\/]' -or ![IO.File]::Exists($file)) { return $false }
-    try {
-      $item=Get-Item -LiteralPath $file -Force
-      $cwd=(Get-Location).ProviderPath.TrimEnd('\')+'\'
-      if ($item.FullName.StartsWith($cwd,[StringComparison]::OrdinalIgnoreCase) -or
-          $item.FullName -match '\\node_modules\\') { return $false }
-      # A junction in any ancestor can move a seemingly safe path into a project.
-      if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
-      for ($part=$item.Directory; $part; $part=$part.Parent) {
-        if ($part.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
-      }
-      $ok=& $file -e "const [a,b]=process.versions.node.split('.').map(Number);if(a>18||a===18&&b>=18)console.log('ok')" 2>$null
-      return ($LASTEXITCODE -eq 0 -and $ok -ceq 'ok')
-    } catch { return $false }
-  }
-  function Find-AtelierNode {
-    if ($env:ATELIER_PORTABLE_NODE -ne '1') {
-      foreach ($base in (Get-CodexRoots | Select-Object -Unique)) {
-        foreach ($rel in @('dependencies\node\bin\node.exe','dependencies\bin\node.exe')) {
-          $file=Join-Path $base $rel
-          if (Test-AtelierNode $file) { return @{Path=$file; Source='codex'} }
-        }
-      }
-      foreach ($base in @($env:ProgramFiles,${env:ProgramFiles(x86)})) {
-        if (!$base) { continue }
-        $file=Join-Path $base 'nodejs\node.exe'
-        if (Test-AtelierNode $file) { return @{Path=$file; Source='system'} }
-      }
-    }
-    & (Join-Path $w 'ensure-node.ps1') $d
-  }
-  $selection=Find-AtelierNode
-  & $selection.Path (Join-Path $w 'start.cjs') $h $source $selection.Source
-  if ($LASTEXITCODE) { throw 'Atelier verification failed' }
+[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
+$env:NODE_OPTIONS=$null
+$env:NODE_PATH=$null
+$a=Join-Path $d "$h.tar.gz"
+$source='cache'
+if (!(Test-Path -LiteralPath $a)) {
+if ($env:ATELIER_OFFLINE -eq '1') { throw 'Atelier offline: runtime cache missing' }
+$source='download'
+$tmp=Join-Path $w 'data'
+Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $tmp -MaximumRedirection 0 -TimeoutSec 90
+if ((Get-FileHash -LiteralPath $tmp -Algorithm SHA256).Hash -ne $h) { throw 'Atelier download SHA256 mismatch' }
+try { [IO.File]::Move($tmp,$a) } catch { if (![IO.File]::Exists($a)) { throw } }
+}
+if ((Get-FileHash -LiteralPath $a -Algorithm SHA256).Hash -ne $h) { throw "Atelier cache SHA256 mismatch: $a" }
+Push-Location -LiteralPath $d
+try {
+& "$env:SystemRoot\System32\tar.exe" -xzf "$h.tar.gz" -C $nonce
+if ($LASTEXITCODE) { throw 'Atelier unpack failed' }
+} finally { Pop-Location }
+function Get-CodexRoots {
+if ($PSHOME -match '^([A-Za-z]:\\Program Files\\WindowsApps\\OpenAI\.CodexPrimaryRuntime\.[\w.-]+__3k8sg7r9htsxt)\\dependencies\\native\\powershell$') {
+$Matches[1]
+}
+try {
+$apps=Appx\Get-AppxPackage -Name 'OpenAI.CodexPrimaryRuntime.*' -WarningAction SilentlyContinue
+foreach ($app in ($apps | Sort-Object { [version]$_.Version } -Descending)) {
+if ($app.PublisherId -eq '3k8sg7r9htsxt' -and $app.InstallLocation) { $app.InstallLocation }
+}
+} catch { }
+$userDir=[Environment]::GetFolderPath('UserProfile')
+if ($userDir) { Join-Path $userDir '.cache\codex-runtimes\codex-primary-runtime' }
+}
+function Test-AtelierNode($file) {
+if ($file -notmatch '^[A-Za-z]:[\\/]' -or ![IO.File]::Exists($file)) { return $false }
+try {
+$item=Get-Item -LiteralPath $file -Force
+$cwd=(Get-Location).ProviderPath.TrimEnd('\')+'\'
+if ($item.FullName.StartsWith($cwd,[StringComparison]::OrdinalIgnoreCase) -or
+$item.FullName -match '\\node_modules\\') { return $false }
+$link=[IO.FileAttributes]::ReparsePoint
+if ($item.Attributes -band $link) { return $false }
+for ($part=$item.Directory; $part; $part=$part.Parent) {
+if ($part.Attributes -band $link) { return $false }
+}
+$v=& $file -p process.versions.node 2>$null
+return ($LASTEXITCODE -eq 0 -and [version]$v -ge [version]'18.18')
+} catch { return $false }
+}
+function Find-AtelierNode {
+if ($env:ATELIER_PORTABLE_NODE -ne '1') {
+foreach ($base in (Get-CodexRoots | Select-Object -Unique)) {
+foreach ($rel in @('dependencies\node\bin\node.exe','dependencies\bin\node.exe')) {
+$file=Join-Path $base $rel
+if (Test-AtelierNode $file) { return @{Path=$file; Source='codex'} }
+}
+}
+foreach ($base in @($env:ProgramFiles,${env:ProgramFiles(x86)})) {
+if (!$base) { continue }
+$file=Join-Path $base 'nodejs\node.exe'
+if (Test-AtelierNode $file) { return @{Path=$file; Source='system'} }
+}
+}
+& (Join-Path $w 'ensure-node.ps1') $d
+}
+$selection=Find-AtelierNode
+& $selection.Path (Join-Path $w 'start.cjs') $h $source $selection.Source
+if ($LASTEXITCODE) { throw 'Atelier verification failed' }
 } finally {
-  $env:NODE_OPTIONS=$oldOpts
-  $env:NODE_PATH=$oldPath
-  [Console]::OutputEncoding=$oldEncoding
-  [IO.Directory]::Delete($w,$true)
+$env:NODE_OPTIONS=$oldOpts
+$env:NODE_PATH=$oldPath
+[Console]::OutputEncoding=$enc
+[IO.Directory]::Delete($w,$true)
 }
 }
 ```
@@ -160,7 +155,7 @@ try {
 
 ## 从用户现在需要的帮助开始
 
-不展示模式菜单，不要求填表，用用户的语言交流。
+用用户的语言交流，不展示模式菜单或要求填表。
 
 - **探索**。用户还拿不准方向或明确要点子，先给 2～3 个实质不同的选择。每个用一句话描述看得见的差别与取舍，例如观看距离、事件发生的时刻或材料带来的效果。说明推荐哪一个、为什么适合本次目的。只换流派名或换配色不算不同构想。用户只要讨论就停在这里。
 - **创作**。用户委托出图且意图清楚，直接生成。“没想好风格，你来定”已经授权创作。自行判断未指定的细节，无需补齐问卷、先讲方案、默认增加标题或把普通图片排成海报。
@@ -174,9 +169,9 @@ try {
 
 只在本次任务允许保存的范围内工作。若用户明确不要留存，遵守其要求。不要把图片交给外部存储服务。生成一张或多张后，在继续改图或结束回复前，逐张执行以下步骤。
 
-1. 找到本轮工具实际返回的源文件或可下载的原始附件。若只见图片卡片，先看工具的返回记录和当前任务提供的生成目录。可对本次工作区的 `generated_images` 运行 `candidates`，用生成记录、文件时间、尺寸和画面一起确认。不要只按最新文件猜，也不要遍历无关会话。
-2. 有原件可读且可写文件时，用 `preserve` 把原件原样保存在交付目录的新版本里，核验后再继续。保留完整原件及内嵌原始素材的工程。合成时区分生图原始返回、局部裁片和最终完整画面。每次修改都用新目录。工具不可用或不支持该格式时，用宿主文件能力复制原始字节到新的可交付路径，读回逐字节比对，确认文件非空、格式与尺寸。不要通过截图、画布重绘或改后缀充当原件。
-3. 在出图当轮就附上可下载原件。若用户看到的是合成结果，先附该版本完整成图，另保留生图原始返回。支持文件交付时，提供带历史工程作为可选下载。只有图片卡片、无法访问原始字节时，保留卡片，说明未取得独立原件，提示立即用原生保存。无法单独备份时不要把图片显示成功说成保存成功。工作区文件不等于永久云端备份。
+1. 取本轮工具返回的原文件或原始附件。仅见图片卡片时核对工具记录和本任务的生成目录。可在本工作区 `generated_images` 运行 `candidates`，按生成记录、时间、尺寸与画面共同确认。勿仅凭最新文件判断，勿遍历无关会话。
+2. 有读写权限时，用 `preserve` 原样保留原件和内嵌原始素材的工程，每次修改用新目录，核验后继续。区分生图原件、裁片和完整成图。工具或格式不支持时，用宿主复制原始字节到新的交付路径，读回逐字节比对并核对非空、格式和尺寸。不能用截图、重绘或改后缀替代原件。
+3. 当轮附可下载原件。合成时先附完整成图，另存原始回图，支持时附带历史工程。无法访问原始字节时保留卡片，说明未取得独立原件，提示立即原生保存。显示成功不能证明已保存，工作区不能保证永久备份。
 
 ## 补发与找回
 

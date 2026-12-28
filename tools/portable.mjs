@@ -68,7 +68,13 @@ export function instructions(ref, hash) {
     throw Error('Expected a fixed commit and SHA256');
   const url = 'https://raw.githubusercontent.com/sunjay-lee/Atelier/' + ref + '/' + rel;
   function snippet(ext) {
+    // The inline launchers are plain command lists (no multiline literals).
+    // Keep review comments and indentation in the source, outside the skill budget.
     const data = text(join(src, 'boot.' + ext))
+      .split('\n')
+      .map((line) => line.trimStart())
+      .filter((line) => !line.startsWith('#'))
+      .join('\n')
       .replaceAll('%%URL%%', url)
       .replaceAll('%%SHA256%%', hash)
       .replaceAll('%%VERSION%%', version);

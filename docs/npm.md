@@ -6,10 +6,10 @@
 
 在仓库根目录运行 `npm run build:npm`。构建器按清单复制文件，在临时目录使用 `npm pack --ignore-scripts --offline`，无需登录。仓库根包和默认生成的 `atelier-runtime` 都标记为 `private: true`，防止误发布。构建结果包含路径、版本和 SHA-256。输出同名但内容不同的文件时，用 `npm run build:npm -- --out-dir other-dist` 指定新目录。
 
-以 0.7.0 为例，把生成的 TGZ 复制到目标电脑的空目录，在该目录运行以下命令。版本变化时替换文件名。
+以 0.7.2 为例，把生成的 TGZ 复制到目标电脑的空目录，在该目录运行以下命令。版本变化时替换文件名。
 
 ```sh
-npm install --offline --ignore-scripts --no-audit --no-fund --no-save --package-lock=false ./atelier-runtime-0.7.0.tgz
+npm install --offline --ignore-scripts --no-audit --no-fund --no-save --package-lock=false ./atelier-runtime-0.7.2.tgz
 node ./node_modules/atelier-runtime/scripts/atelier.cjs doctor
 node ./node_modules/atelier-runtime/scripts/atelier.cjs styles "水墨 × 木刻" --exact
 ```
@@ -24,7 +24,7 @@ node ./node_modules/atelier-runtime/scripts/atelier.cjs styles "水墨 × 木刻
 
 ```sh
 npm run build:npm -- --scope "@your-scope"
-npm publish ./dist/your-scope-atelier-runtime-0.7.0.tgz --access public --ignore-scripts --dry-run
+npm publish ./dist/your-scope-atelier-runtime-0.7.2.tgz --access public --ignore-scripts --dry-run
 ```
 
 确认公开发布后，维护者登录 npm 并完成双因素认证，再对同一 TGZ 执行去掉 `--dry-run` 的命令。直接发布需要账号启用 2FA，或使用符合包策略且允许绕过 2FA 的细粒度令牌。不要把令牌写进仓库。持续发布可在 npm 端配置受信任的发布者，使用 OIDC。该方式要求 Node.js 22.14.0 及以上和 npm CLI 11.5.1 及以上。仓库的本地构建脚本没有发布步骤。
