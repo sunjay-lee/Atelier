@@ -1,30 +1,54 @@
 #!/bin/sh
-# Print one absolute path. No system installation or persistent PATH changes.
+# Print one source:absolute-path line. No system installation or PATH changes.
 set -efu
 umask 077
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 [ "$#" -eq 1 ] || fail 'Expected one absolute cache directory.'
-case "$1" in /*) ;; *) fail 'Expected an absolute cache directory.' ;; esac
+case "$1" in *[[:cntrl:]]*) fail 'Invalid cache path.' ;; /*) ;; *) fail 'Expected an absolute cache directory.' ;; esac
 search=${PATH-}
 PATH=/usr/bin:/bin
 unset NODE_OPTIONS NODE_PATH TAR_OPTIONS GZIP CDPATH
 cwd=$(pwd -P)
-# Never look up node relative to the work folder, even through a PATH symlink.
-saved_ifs=$IFS
-IFS=:
-for dir in $search; do
-  IFS=$saved_ifs
-  case "$dir" in /*) ;; *) continue ;; esac
-  [ -x "$dir/node" ] && [ -f "$dir/node" ] || continue
-  node=$(readlink -f -- "$dir/node") || continue
-  case "$node" in "$cwd"/*|*/node_modules/*) continue ;; esac
-  case "$node" in /usr/*|/opt/*|/nix/store/*|/snap/*|"${HOME:-/nonexistent}"/.nvm/*|"${HOME:-/nonexistent}"/.local/*) ;; *) continue ;; esac
-  if "$node" -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>18||a===18&&b>=18?0:1)' </dev/null >/dev/null 2>&1; then
-    printf '%s\n' "$node"
+
+# Check both the requested and resolved location before running any probe.
+# In Cloud the primary runtime in ~/.cache often links to /opt/codex/runtimes.
+probe() {
+  case "$2" in "$cwd"/*|*/node_modules/*|*[[:cntrl:]]*) return 0 ;; esac
+  [ -f "$2" ] && [ -x "$2" ] || return 0
+  node=$(readlink -f -- "$2") || return 0
+  case "$node" in "$cwd"/*|*/node_modules/*|*[[:cntrl:]]*) return 0 ;; esac
+  case "$1:$node" in
+    codex:"$home"/.cache/codex-runtimes/*|codex:/opt/codex/runtimes/*|\
+    codex:/usr/lib/chatgpt/resources/node|codex:/usr/lib/codex/resources/node) ;;
+    system:/usr/*|system:/opt/*|system:/nix/store/*|system:/snap/*|\
+    system:"$home"/.nvm/*|system:"$home"/.local/*) ;;
+    *) return 0 ;;
+  esac
+  if supported=$("$node" -p 'const [a,b]=process.versions.node.split(".").map(Number);a>18||a===18&&b>=18' </dev/null 2>/dev/null) &&
+    [ "$supported" = true ]; then
+    printf '%s:%s\n' "$1" "$node"
     exit 0
   fi
-done
-IFS=$saved_ifs
+}
+
+if [ "${ATELIER_PORTABLE_NODE:-0}" != 1 ]; then
+  home=/nonexistent
+  case "${HOME:-}" in /*) home=$(readlink -f -- "$HOME") || home=/nonexistent ;; esac
+  for root in "$home/.cache/codex-runtimes" /opt/codex/runtimes; do
+    probe codex "$root/codex-primary-runtime/dependencies/node/bin/node"
+    probe codex "$root/codex-primary-runtime/dependencies/bin/node"
+  done
+  probe codex /usr/lib/chatgpt/resources/node
+  probe codex /usr/lib/codex/resources/node
+
+  saved_ifs=$IFS
+  IFS=:
+  for dir in $search; do
+    IFS=$saved_ifs
+    case "$dir" in /*) probe system "$dir/node" ;; esac
+  done
+  IFS=$saved_ifs
+fi
 
 # Archive hashes from https://nodejs.org/dist/v22.24.0/SHASUMS256.txt.
 # The second digest is the single executable extracted from that verified archive.
@@ -46,13 +70,16 @@ cache=${1%/}
 mode=$(stat -c %a -- "$cache")
 [ "$((0$mode & 0022))" -eq 0 ] || fail 'Cache must not be writable by other users.'
 cache=$(cd -P "$cache" && pwd -P)
+case "$cache" in *[[:cntrl:]]*) fail 'Invalid cache path.' ;; esac
 target=$cache/$base
 digest() {
   value=$(sha256sum < "$1") || return 1
   [ "${value%% *}" = "$2" ]
 }
+origin=portable-cache
 if [ ! -e "$target" ] && [ ! -L "$target" ]; then
   [ "${ATELIER_OFFLINE:-0}" != 1 ] || fail 'Atelier offline: no verified Node available.'
+  origin=portable-download
   stage=$(mktemp -d "$cache/.node.XXXXXXXX")
   trap 'rm -f -- "$stage/node" "$stage/archive"; rmdir -- "$stage"' EXIT
   trap 'exit 1' HUP INT TERM
@@ -70,4 +97,4 @@ fi
   [ "$(stat -c '%u:%a' -- "$target")" = "$(id -u):700" ] &&
   digest "$target" "$binary_hash" || fail 'Unsafe or modified cached Node.js. Check the private cache.'
 [ "$("$target" --version)" = v22.24.0 ] || fail 'Portable Node.js is incompatible with this host.'
-printf '%s\n' "$target"
+printf '%s:%s\n' "$origin" "$target"

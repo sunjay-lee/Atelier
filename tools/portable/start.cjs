@@ -29,7 +29,8 @@ function inventory(root) {
 }
 
 function main() {
-  const [digest, source] = process.argv.slice(2);
+  const [digest, source, nodeSource] = process.argv.slice(2);
+  assert(['codex', 'system', 'portable-cache', 'portable-download'].includes(nodeSource));
   assert(/^[a-f0-9]{64}$/.test(digest) && ['cache', 'download'].includes(source));
   const { version } = JSON.parse(fs.readFileSync(path.join(__dirname, 'release.json')));
   const root = path.dirname(__dirname);
@@ -70,7 +71,7 @@ function main() {
       doctor.render === 'offline',
     'Runtime self-test failed',
   );
-  return { ...doctor, source, sha256: digest };
+  return { ...doctor, source, nodeSource, sha256: digest };
 }
 
 try {

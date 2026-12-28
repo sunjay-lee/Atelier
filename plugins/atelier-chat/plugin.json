@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "atelier-chat",
-  "version": "0.7.0",
-  "description": "试用版。用普通聊天的原生图像能力探索想法、直接创作和修订。根据可见版本保留已确认的内容。",
+  "version": "0.7.2",
+  "description": "用普通聊天的原生图像能力探索想法、直接创作和修订。根据可见版本保留已确认的内容。",
   "author": {
     "name": "Atelier"
   },

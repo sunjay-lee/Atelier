@@ -1,4 +1,4 @@
-# Returns one path on stdout. No administrator access or system PATH edits.
+# Return the verified Node path and its origin. No administrator access or system PATH edits.
 param([Parameter(Mandatory = $true, Position = 0)][string]$CacheRoot)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -32,7 +32,9 @@ if (!$root.PSIsContainer -or ($root.Attributes -band [IO.FileAttributes]::Repars
     throw 'Expected a private cache directory, not a link.'
 }
 $target = Join-Path $root.FullName "$base.exe"
+$origin = 'portable-cache'
 if (!(Test-Path -LiteralPath $target)) {
+    $origin = 'portable-download'
     if ($env:ATELIER_OFFLINE -eq '1') { throw 'Atelier offline: no verified Node available.' }
     [Console]::Error.WriteLine("Fetching verified portable Node.js 22.24.0 ($arch)...")
     $stage = Join-Path $root.FullName ('.node.' + [Guid]::NewGuid().ToString('N'))
@@ -62,4 +64,4 @@ Confirm-AtelierHash $target $binaryHash
 if ((& $target --version) -ne 'v22.24.0' -or $LASTEXITCODE -ne 0) {
     throw 'Portable Node.js is incompatible with this host.'
 }
-Write-Output $target
+[PSCustomObject]@{ Path = $target; Source = $origin }

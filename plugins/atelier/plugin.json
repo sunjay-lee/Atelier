@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "atelier",
-  "version": "0.7.0",
-  "description": "试用版。方向未定时提供建议，明确委托时直接创作，用口述或圈选改图，按版本保留已确认的要求。",
+  "version": "0.7.2",
+  "description": "方向未定时提供建议，明确委托时直接创作，用口述或圈选改图，按版本保留已确认的要求。",
   "author": {
     "name": "Atelier"
   },
