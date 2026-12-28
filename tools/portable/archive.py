@@ -12,7 +12,12 @@ with open(sys.argv[1], 'xb') as out:
         with tarfile.open(mode='w|', fileobj=stream, format=tarfile.USTAR_FORMAT) as tar:
             for name, source in sorted(members.items()):
                 path = Path(source)
-                if path.is_symlink() or not path.is_file() or path.resolve() != path.absolute():
+                # Windows may expand the 8.3 alias of the user's Temp folder.
+                # Check the path entries themselves, not spelling equality.
+                if not path.is_file() or any(
+                    p.is_symlink() or getattr(p.lstat(), "st_file_attributes", 0) & 0x400
+                    for p in (path, *path.parents)
+                ):
                     raise ValueError(source)
                 content = path.read_bytes()
                 info = tarfile.TarInfo(name)

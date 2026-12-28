@@ -28,8 +28,11 @@ try {
     try { [IO.File]::Move($tmp,$a) } catch { if (![IO.File]::Exists($a)) { throw } }
   }
   if ((Get-FileHash -LiteralPath $a -Algorithm SHA256).Hash -ne $h) { throw "Atelier cache SHA256 mismatch: $a" }
-  & "$env:SystemRoot\System32\tar.exe" -xzf $a -C $w
-  if ($LASTEXITCODE) { throw 'Atelier unpack failed' }
+  Push-Location -LiteralPath $d
+  try {
+    & "$env:SystemRoot\System32\tar.exe" -xzf "$h.tar.gz" -C $nonce
+    if ($LASTEXITCODE) { throw 'Atelier unpack failed' }
+  } finally { Pop-Location }
   $n=$null
   foreach ($base in @($env:ProgramFiles,${env:ProgramFiles(x86)})) {
     if (!$base -or $env:ATELIER_PORTABLE_NODE -eq '1') { continue }
