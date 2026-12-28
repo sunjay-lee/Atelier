@@ -3,17 +3,6 @@ param([Parameter(Mandatory = $true, Position = 0)][string]$CacheRoot)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 if ($CacheRoot -notmatch '^[A-Za-z]:[\\/]') { throw 'Expected an absolute local cache directory.' }
-$current = (Get-Location).ProviderPath
-$check = "const [a,b]=process.versions.node.split('.').map(Number);process.exit(a>18||a===18&&b>=18?0:1)"
-foreach ($candidate in (Get-Command node.exe -CommandType Application -All -ErrorAction SilentlyContinue)) {
-    $path = $candidate.Path
-    if ([IO.Path]::GetDirectoryName($path) -eq $current) { continue }
-    try {
-        & $path -e $check > $null 2> $null
-        if ($LASTEXITCODE -eq 0) { Write-Output $path; return }
-    } catch { continue }
-}
-
 # Archive hashes from https://nodejs.org/dist/v22.24.0/SHASUMS256.txt.
 # Each executable digest was computed from that verified archive.
 $arch = $env:PROCESSOR_ARCHITEW6432
@@ -44,6 +33,7 @@ if (!$root.PSIsContainer -or ($root.Attributes -band [IO.FileAttributes]::Repars
 }
 $target = Join-Path $root.FullName "$base.exe"
 if (!(Test-Path -LiteralPath $target)) {
+    if ($env:ATELIER_OFFLINE -eq '1') { throw 'Atelier offline: no verified Node available.' }
     [Console]::Error.WriteLine("Fetching verified portable Node.js 22.24.0 ($arch)...")
     $stage = Join-Path $root.FullName ('.node.' + [Guid]::NewGuid().ToString('N'))
     $archive = Join-Path $stage 'node.zip'

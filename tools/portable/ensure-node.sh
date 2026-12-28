@@ -17,7 +17,8 @@ for dir in $search; do
   case "$dir" in /*) ;; *) continue ;; esac
   [ -x "$dir/node" ] && [ -f "$dir/node" ] || continue
   node=$(readlink -f -- "$dir/node") || continue
-  [ "${node%/*}" != "$cwd" ] && [ "$(readlink -f -- "$dir")" != "$cwd" ] || continue
+  case "$node" in "$cwd"/*|*/node_modules/*) continue ;; esac
+  case "$node" in /usr/*|/opt/*|/nix/store/*|/snap/*|"${HOME:-/nonexistent}"/.nvm/*|"${HOME:-/nonexistent}"/.local/*) ;; *) continue ;; esac
   if "$node" -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>18||a===18&&b>=18?0:1)' </dev/null >/dev/null 2>&1; then
     printf '%s\n' "$node"
     exit 0
@@ -51,6 +52,7 @@ digest() {
   [ "${value%% *}" = "$2" ]
 }
 if [ ! -e "$target" ] && [ ! -L "$target" ]; then
+  [ "${ATELIER_OFFLINE:-0}" != 1 ] || fail 'Atelier offline: no verified Node available.'
   stage=$(mktemp -d "$cache/.node.XXXXXXXX")
   trap 'rm -f -- "$stage/node" "$stage/archive"; rmdir -- "$stage"' EXIT
   trap 'exit 1' HUP INT TERM
