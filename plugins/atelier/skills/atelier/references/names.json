@@ -775,7 +775,10 @@
     "id": "ukiyo-e",
     "group": "practices",
     "zh": "浮世绘与木刻",
-    "en": "Ukiyo-e and woodblock prints"
+    "en": "Ukiyo-e and woodblock prints",
+    "aliases": [
+      "木刻"
+    ]
   },
   {
     "id": "painting-materials",

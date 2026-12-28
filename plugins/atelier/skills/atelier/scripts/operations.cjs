@@ -623,6 +623,8 @@ function edit(work, options = {}) {
   ok(affected.length, '没有可见或结构变化');
   const restored = strict ? undefined : (restore ?? (plan?.restore != null ? plan.restore + 1 : undefined));
   const result = complete(work, board, next, affected, auditMask, info, restored);
+  if (auditMask) result.auditMask = auditMask;
+  result.baseReferenceId = C.describe(d, board, M.digest(d)).referenceId;
   if (image || needPaint || strict)
     ok(result.audit.changed, '圈内没有实际像素变化，请检查回图对齐和可见性');
   return result;

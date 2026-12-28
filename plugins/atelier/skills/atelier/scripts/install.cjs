@@ -30,6 +30,7 @@ const copyList = [
   'references/workflow.md',
   ...[
     'install',
+    'service',
     'atelier',
     'archive',
     'continuity',

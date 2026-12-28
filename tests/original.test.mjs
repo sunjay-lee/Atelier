@@ -124,7 +124,12 @@ test('按指定的生图目录列出候选，排除链接、子目录和非图�
   mkdirSync(join(path, 'nested'));
   writeFileSync(join(path, 'fake.png'), 'bad');
   writeFileSync(join(path, 'nested', 'extra.jpg'), readFileSync(file));
-  symlinkSync(file, join(path, 'link.jpg'));
+  try {
+    symlinkSync(file, join(path, 'link.jpg'));
+  } catch (error) {
+    if (process.platform !== 'win32' || error.code !== 'EPERM') throw error;
+    symlinkSync(join(path, 'nested'), join(path, 'link.jpg'), 'junction');
+  }
   const catalog = run('candidates', path);
   assert.equal(catalog.candidates.length, 2);
   assert.equal(catalog.delivery, undefined);

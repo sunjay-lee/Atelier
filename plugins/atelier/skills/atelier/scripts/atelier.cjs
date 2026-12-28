@@ -9,7 +9,7 @@ const R = require('./render.cjs'),
   L = require('./language.cjs');
 const { Atelier: A, Studio: S, Director: D } = globalThis;
 const { ok } = S,
-  version = '0.6.0',
+  version = '0.6.1-local.1',
   Catalog = require('./catalog.cjs'),
   Decision = require('./decision.cjs'),
   Archive = require('./archive.cjs'),
@@ -522,6 +522,7 @@ function saveWork(result, o) {
     project: ['work.atelier.json', JSON.stringify(work)],
     proof: ['proof.png', R.toPNG(proof)],
   };
+  if (result.auditMask) files.mask = ['mask.png', R.toPNG(M.maskImage(d, result.auditMask))];
   if (o.compare && before) files.comparison = ['comparison.png', R.toPNG(R.join([before, proof]))];
   if (o.sheet)
     files.sheet = ['sheet.png', R.toPNG(R.join(work.docs.map((a) => (a === d ? proof : R.render(a)))))];
@@ -529,6 +530,8 @@ function saveWork(result, o) {
   if (o.zip) files.zip = Archive.zipImage(files.original[1]);
   const report = {
     ...info,
+    runtime: { version, node: process.versions.node },
+    baseReferenceId: result.baseReferenceId ?? o.base,
     ...C.describe(d, info.board, M.digest(d)),
     audit,
     change: audit ? d.notes?.[d.history.length - 1] : undefined,
@@ -620,8 +623,13 @@ async function run(argv) {
     );
     const test = O.edit(w, { ids: ['t'], say: '向左移 10 像素' });
     ok(test.audit.changed > 0 && test.audit.outside === 0, '像素审计失败');
+    const named = Catalog.lookup('styles', ['水墨 × 木刻'], { exact: true });
+    ok(named.count === 2 && !named.unmatched.length, '精确名称索引不完整');
     return {
-      skill: 'atelier',
+      skill: path.basename(path.resolve(__dirname, '..')) === 'atelier-local' ? 'atelier-local' : 'atelier',
+      entry: fs.realpathSync(__filename),
+      platform: process.platform,
+      exactStyles: true,
       version,
       ok: true,
       node: process.versions.node,
@@ -762,4 +770,4 @@ if (require.main === module)
       console.error(JSON.stringify({ ok: false, error: msg }));
       process.exitCode = 1;
     });
-module.exports = { run, readWork };
+module.exports = { run, readWork, version };

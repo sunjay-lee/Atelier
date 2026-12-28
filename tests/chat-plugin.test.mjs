@@ -78,7 +78,7 @@ test('导入包只有文字和图标，不含用户图、脚本、模型或可�
     archive,
   )
     .trim()
-    .split('\n');
+    .split(/\r?\n/);
   assert.deepEqual(
     listing.sort(),
     [

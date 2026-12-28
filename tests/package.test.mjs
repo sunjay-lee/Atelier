@@ -12,7 +12,7 @@ import {
   readdirSync,
 } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { join, resolve } from 'node:path';
+import { join, resolve, sep as pathSeparator } from 'node:path';
 import { createHash } from 'node:crypto';
 const home = mkdtempSync(resolve(fixture('logs/isolated-home-')));
 const env = { ...process.env, HOME: home, USERPROFILE: home, CODEX_HOME: join(home, '.codex') };
@@ -34,7 +34,7 @@ function digest(dir) {
       const name = join(folder, x.name);
       if (x.isDirectory()) walk(name);
       else
-        hashes[name] = createHash('sha256')
+        hashes[name.split(pathSeparator).join('/')] = createHash('sha256')
           .update(readFileSync(join(dir, name)))
           .digest('hex');
     }

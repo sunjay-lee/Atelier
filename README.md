@@ -1,6 +1,10 @@
 <img src="plugins/atelier/assets/atelier.png" alt="Atelier" width="80" align="right">
 
-# Atelier 0.6.0 · 试用版
+# Atelier Local · 0.6.1-local.1
+
+本分支以 0.6.0 试用版 d9639fb 为基础。[Windows、Linux 和 Codex 云端安装说明](tools/local/README.md)。本机包用 `npm ci --ignore-scripts` 和 `npm run build:local` 构建，解压 `dist/Atelier-Local-*.zip` 后运行 `node install.cjs`，新会话选 `$atelier-local`。账号插件不会随仓库自动更新。
+
+## 原版 0.6.0 说明与下载
 
 本分支以 [v0.5.0](https://github.com/sunjay-lee/Atelier/releases/tag/v0.5.0) 为基线。[下载试用包](#安装)前请保留旧版安装包和原工程，在副本中试用。可用 [SHA256SUMS](https://raw.githubusercontent.com/sunjay-lee/Atelier/93abd3cc23842b7bc4d692ac0da2fe5a981ec706/v0.6.0/SHA256SUMS) 核对下载文件。
 
