@@ -10,10 +10,13 @@ import zipfile
 
 windows = os.name == "nt"
 shell = shutil.which("pwsh" if windows else "sh")
-package, = Path("dist").glob("Atelier-Account-*.zip")
+meta = json.loads(Path("package.json").read_text(encoding="utf-8"))
+version = meta["version"]
+account_version = meta.get("atelierAccountVersion", version)
+package = Path("dist") / f"Atelier-Account-{account_version}.zip"
 with zipfile.ZipFile(package) as z:
     doc = z.read("skills/atelier/SKILL.md").decode()
-    version = json.loads(z.read("plugin.json"))["version"]
+    assert json.loads(z.read("plugin.json"))["version"] == account_version
 language = "powershell" if windows else "sh"
 script = re.search(r"^```" + language + r"\n(.+?)^```", doc, re.S | re.M).group(1)
 args = [shell, "-NoProfile", "-NonInteractive", "-Command", script] if windows else [shell, "-c", script]

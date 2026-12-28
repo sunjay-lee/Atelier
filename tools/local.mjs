@@ -33,7 +33,7 @@ export function buildLocal(file) {
       let bytes = read(orig + rel);
       if (rel === 'SKILL.md') bytes = bytes.toString().replace(/^name: atelier$/m, 'name: ' + name);
       if (rel === 'agents/openai.yaml')
-        bytes = bytes.toString().replace('Atelier · 图像创作', 'Atelier Local · 本机图像创作');
+        bytes = bytes.toString().replace(/^(  display_name: ).+$/m, '$1"Atelier Local · 本机图像创作"');
       add(skill + rel, bytes);
     }
     const manifest = JSON.parse(read(src + 'plugin.json'));

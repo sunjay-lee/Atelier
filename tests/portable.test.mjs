@@ -12,7 +12,8 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { account, archived, checkPin, runtime, instructions } from '../tools/portable.mjs';
+import { parse } from 'yaml';
+import { account, accountVersion, archived, checkPin, runtime, instructions } from '../tools/portable.mjs';
 import { python } from '../tools/python.mjs';
 import { version } from '../tools/build.mjs';
 
@@ -31,7 +32,11 @@ test('账号插件不需要随包脚本、安装器、MCP 或项目配置，固�
   const dest = join(base, 'account');
   execFileSync(python, ['-m', 'zipfile', '-e', pkg.archive, dest]);
   const manifest = JSON.parse(readFileSync(join(dest, 'plugin.json')));
-  assert.equal(manifest.version, version);
+  assert.equal(manifest.version, accountVersion);
+  assert.equal(pkg.version, accountVersion);
+  const meta = parse(readFileSync(join(dest, 'skills/atelier/agents/openai.yaml'), 'utf8'));
+  assert.equal(meta.interface.display_name, 'Atelier');
+  assert.equal(meta.interface.display_name, manifest.extensions['com.openai'].interface.displayName);
   assert.equal(manifest.name, 'atelier');
   const all = files(dest);
   assert.ok(!all.some((path) => /\.cjs|\.wasm|\.ps1|\.sh$|\.toml|mcp\.json|\.otf/.test(path)));

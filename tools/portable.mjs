@@ -20,10 +20,12 @@ const digest = (b) => createHash('sha256').update(b).digest('hex');
 const runtimeName = 'Atelier-Runtime-' + version + '.tar.gz';
 const rel = 'releases/v' + version + '/' + runtimeName;
 export const archived = join(root, rel);
-export const accountName = 'Atelier-Account-' + version + '.zip';
+// A metadata-only account release can reuse the exact same signed-off runtime.
+export const accountVersion = JSON.parse(text(join(root, 'package.json'))).atelierAccountVersion ?? version;
+export const accountName = 'Atelier-Account-' + accountVersion + '.zip';
 const stamp = '<!-- atelier-bootstrap -->';
 
-function bundle(make, dest) {
+function bundle(make, dest, releaseVersion = version) {
   const scratch = mkdtempSync(join(tmpdir(), 'atelier-release-'));
   try {
     const file = join(scratch, 'output');
@@ -33,7 +35,7 @@ function bundle(make, dest) {
     if (!existsSync(dest)) writeFileSync(dest, data, { flag: 'wx' });
     else if (!readFileSync(dest).equals(data))
       throw Error('Keep existing artifact; choose another output path: ' + dest);
-    return { archive: dest, version, bytes: data.length, sha256: digest(data) };
+    return { archive: dest, version: releaseVersion, bytes: data.length, sha256: digest(data) };
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
@@ -101,24 +103,34 @@ export function checkPin() {
 
 export function account(dest = join(root, 'dist', accountName)) {
   checkPin();
-  return bundle((file, tmp) => {
-    // Account distribution needs no script, installer, local hook or server.
-    const list = [
-      'plugin.json',
-      'LICENSE',
-      'assets/atelier.png',
-      ...copyList
-        .filter((f) => f === 'SKILL.md' || f.startsWith('references/') || f === 'agents/openai.yaml')
-        .map((f) => 'skills/atelier/' + f),
-    ];
-    const stage = join(tmp, 'plugin');
-    for (const key of list) {
-      const to = join(stage, key);
-      mkdirSync(dirname(to), { recursive: true });
-      writeFileSync(to, readFileSync(join(plugin, key)), { flag: 'wx' });
-    }
-    execFileSync(python, [join(root, 'tools/pack.py'), 'account', stage, file, ...list.sort()]);
-  }, dest);
+  return bundle(
+    (file, tmp) => {
+      // Account distribution needs no script, installer, local hook or server.
+      const list = [
+        'plugin.json',
+        'LICENSE',
+        'assets/atelier.png',
+        ...copyList
+          .filter((f) => f === 'SKILL.md' || f.startsWith('references/') || f === 'agents/openai.yaml')
+          .map((f) => 'skills/atelier/' + f),
+      ];
+      const stage = join(tmp, 'plugin');
+      for (const key of list) {
+        const to = join(stage, key);
+        mkdirSync(dirname(to), { recursive: true });
+        let contents = readFileSync(join(plugin, key));
+        if (key === 'plugin.json') {
+          const manifest = JSON.parse(contents);
+          manifest.version = accountVersion;
+          contents = JSON.stringify(manifest, null, 2) + '\n';
+        }
+        writeFileSync(to, contents, { flag: 'wx' });
+      }
+      execFileSync(python, [join(root, 'tools/pack.py'), 'account', stage, file, ...list.sort()]);
+    },
+    dest,
+    accountVersion,
+  );
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [, , task, arg] = process.argv;

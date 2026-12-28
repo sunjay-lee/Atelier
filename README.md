@@ -1,8 +1,8 @@
 <img src="plugins/atelier/assets/atelier.png" alt="Atelier" width="80" align="right">
 
-# Atelier 0.7.0 · 试用版
+# Atelier 0.7.1 · 账号插件试用版
 
-[下载 0.7.0 账号插件 ZIP](https://raw.githubusercontent.com/sunjay-lee/Atelier/3cee6704c7048ad347163672f09081ac066c8074/releases/v0.7.0/Atelier-Account-0.7.0.zip) · [校验清单](releases/v0.7.0/SHA256SUMS) · [升级与使用](#安装) · [运行说明](docs/account-runtime.md)
+[下载 0.7.1 账号插件 ZIP](releases/v0.7.1/Atelier-Account-0.7.1.zip?raw=1) · [校验清单](releases/v0.7.1/SHA256SUMS) · [升级与使用](#安装) · [运行说明](docs/account-runtime.md)
 
 在能加载账号插件的 Codex 中，新开任意项目，选择 **@Atelier**。需要处理文件时，助手会在宿主允许的范围内获取并校验本地工具。普通 Chat 直接使用它自身的图像能力。
 
@@ -40,9 +40,9 @@ Atelier is a conversational art direction and image editing skill for multimodal
 
 ## 安装
 
-1. 保留旧工程和旧安装包。下载本页的 **Atelier-Account-0.7.0.zip**，保持 ZIP 原样。
+1. 保留旧工程和旧安装包。下载本页的 **Atelier-Account-0.7.1.zip**，保持 ZIP 原样。
 2. 在 ChatGPT 网页的「插件」里打开现有 Atelier。手动上传的版本有「上传新版本」时，选择这份 ZIP。首次导入时用「添加 ZIP 文件」。来源托管的插件按原来源更新。入口和权限取决于账号及工作区，详见 [OpenAI 插件帮助](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt)。请避免同时启用多个同名副本。
-3. 在能选择该插件的新 Codex 对话中输入「@Atelier 自检当前版本，精确查询水墨与木刻，先不画」。预期为 0.7.0，成功时能给出脚本位置、离线渲染和两项结果。日常创作可直接提需求。
+3. 在能选择该插件的新 Codex 对话中输入「@Atelier 自检当前版本，精确查询水墨与木刻，先不画」。账号插件 0.7.1 只调整显示名，运行包自检仍为 0.7.0。成功时能给出脚本位置、离线渲染和两项结果。日常创作可直接提需求。
 
 账号 ZIP 同时提供 Codex 的按需执行说明和普通 Chat 的原生工作流。无需逐机运行安装器、注册 npm、设置 MCP 或进入专门的画室项目。Windows 与 Linux 仍须有受支持的执行环境，冷启动需要网络和写入缓存的权限。首次请求可能触发宿主审批。新云端容器可能需要重新下载。
 

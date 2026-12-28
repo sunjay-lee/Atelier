@@ -1,6 +1,7 @@
 {
   "name": "atelier-skill",
   "version": "0.7.0",
+  "atelierAccountVersion": "0.7.1",
   "private": true,
   "scripts": {
     "test": "node tools/test.mjs",

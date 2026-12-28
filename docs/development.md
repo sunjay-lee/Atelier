@@ -18,7 +18,7 @@ npm run build
 
 ## 0.7 账号版构建与试用
 
-`npm run build:account` 单独生成给用户导入的轻量 ZIP。`npm run build:runtime` 重建运行包。`npm run build:npm` 生成可选离线包，默认禁止发布。独立的 `npm run build:local` 供需要离线部署的管理员使用。版本相同、内容不同的旧产物请移到其他目录保存。
+`npm run build:account` 单独生成给用户导入的轻量 ZIP。仅改账号元数据时可用 package.json 中的 `atelierAccountVersion` 升级账号包。升级运行包时同步更新或移除此字段，让账号包版本跟随运行包。`npm run build:runtime` 重建运行包。`npm run build:npm` 生成可选离线包，默认禁止发布。独立的 `npm run build:local` 供需要离线部署的管理员使用。版本相同、内容不同的旧产物请移到其他目录保存。
 
 运行包的输入明确列在 `tools/portable.mjs` 中。它不包含 SKILL.md，因此可把所在的 Git 提交固定到账号插件中而不造成循环依赖。归档内只有常规文件。不同平台的压缩字节可能不同，运行时校验的是下载版本的精确摘要，测试还对照重建后的全部成员字节。
 
