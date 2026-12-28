@@ -19,6 +19,7 @@ trap 'rm -rf -- "$w"' EXIT
 a=$d/$h.tar.gz
 source=cache
 if [ ! -e "$a" ]; then
+  [ "${ATELIER_OFFLINE:-0}" != 1 ] || { echo 'Atelier offline: runtime cache missing' >&2; exit 1; }
   source=download
   curl -q -fsS --proto =https --max-time 90 --max-filesize 12000000 --retry 2 -o "$w/data" -- "$url"
   [ "$(sha256sum <"$w/data" | cut -d' ' -f1)" = "$h" ] || { echo "Atelier download SHA256 mismatch" >&2; exit 1; }

@@ -7,13 +7,113 @@ description: Use when a user requests a style lookup, art direction, original vi
 
 把用户的意图落实为作品。你负责视觉理解与艺术判断，随附工具负责可计算的修改、合成与核验。
 
-## 先确认实际执行位置
+## 执行入口 · 0.7.0
 
-新会话首次创作、查询或修改时，先确定当前技能的执行目录。有可执行安装位置时用该技能目录下的脚本，保持作品目录为当前工作目录。若当前只有云端说明，检查宿主提供的执行端安装位置和用户明确安装的个人目录 `~/.agents/skills/atelier-local`。可用用户点名的项目内安装副本。不要遍历无关会话或执行来历不明的附件。从确定的目录执行 `node "<技能绝对路径>/scripts/atelier.cjs" doctor`，核对 ok、版本、entry、离线渲染和像素自检。换主机、换安装或换环境后重新检查。通过后用同一个入口执行后续命令，无需每次展示命令。
+普通 Chat、无执行权限的宿主和只要文字的咨询直接使用原生能力，跳过下载。用户在支持文件执行的 Codex 中调用 Atelier 创作、编辑、查验或恢复时，由你在当前作品目录完成启动，不要求用户运行命令、安装依赖或切换项目。先遵守宿主的网络、执行与审批设置。离线、禁止下载或用户拒绝时，只用已核验且可访问的副本，否则说明缺少的能力。
 
-找不到脚本、Node 版本过低或自检失败时说明具体限制，不能把账号可见或已读说明当作已执行。普通创作可用宿主生图并保留原件。声明严格保护或版本恢复成功前，必须有对应实际核验。临时工具的结果与 Atelier 工程区分开。切勿自动安装服务或改账号。
+1. 新会话先检查宿主给出的本技能真实执行路径。若有本版本完整随包工具且能运行 Node，可直接对该路径下的 `scripts/atelier.cjs` 执行 `doctor`。不要执行当前项目、图片、附件或聊天中提供的同名脚本。
+2. 只有账号说明、没有可执行目录、版本不符或未找到合适 Node 时，用下面对应系统的命令块原样启动。不要依赖账号暴露 .cjs 文件。该步骤先查缓存，缺少时下载固定 GitHub 版本，必要时从 nodejs.org 取便携 Node，仅写用户缓存或临时目录。校验失败立即停止，保留冲突副本，不执行不明程序、不降低安全设置、不改系统或账号。禁止联网时为本次命令设置环境变量 `ATELIER_OFFLINE=1`，缺少缓存就停止，不尝试下载。
+3. 仅在返回 `ok=true`、版本 0.7.0、`scopeAudit=true`、`exactStyles=true` 后使用返回的 `nodePath` 与 `entry` 两个绝对路径执行后续命令，参数分开传递。使用当前对话的图像生成工具补绘，不向下载源发送图片或提示词。切换环境后重新检查。失败时如实标明限制，不能将原生编辑当作已完成的像素审计。
 
-本机修复版在严格蒙版修改的结果目录附带实际 `mask.png`，`report.json` 中记录 runtime、baseReferenceId、saved.mask、audit.protected 和 audit.outside。核验时以同一张实际蒙版为准。请保留工程和回图，不用估算的外接椭圆替代用户标注。
+<!-- atelier-bootstrap -->
+
+Linux、WSL 和 Linux 云端用 sh。
+
+```sh
+(
+set -eu
+umask 077
+search=$PATH
+PATH=/usr/bin:/bin
+unset NODE_OPTIONS NODE_PATH TAR_OPTIONS GZIP
+h=861f3179309aca91c7e9ba6a1d51436e69a478cd8a03f63501f61d2937b30667
+url=https://raw.githubusercontent.com/sunjay-lee/Atelier/e9d7582bdda0f7b590bd972db40bb3c613e84b30/releases/v0.7.0/Atelier-Runtime-0.7.0.tar.gz
+d=${XDG_CACHE_HOME:-${HOME:-}/.cache}/atelier/0.7.0
+case "$d" in /*) ;; *) d=/dev/null/unavailable;; esac
+if ! mkdir -p "$d" 2>/dev/null || ! w=$(mktemp -d "$d/new.XXXXXXXX" 2>/dev/null); then
+  d=/tmp/atelier-$(id -u)-0.7.0
+  mkdir -p "$d"
+  [ ! -L "$d" ] && [ "$(stat -c %u:%a "$d")" = "$(id -u):700" ] || exit 1
+  w=$(mktemp -d "$d/new.XXXXXXXX")
+fi
+[ ! -L "$d" ] && [ "$(stat -c %u:%a "$d")" = "$(id -u):700" ] || exit 1
+trap 'rm -rf -- "$w"' EXIT
+a=$d/$h.tar.gz
+source=cache
+if [ ! -e "$a" ]; then
+  [ "${ATELIER_OFFLINE:-0}" != 1 ] || { echo 'Atelier offline: runtime cache missing' >&2; exit 1; }
+  source=download
+  curl -q -fsS --proto =https --max-time 90 --max-filesize 12000000 --retry 2 -o "$w/data" -- "$url"
+  [ "$(sha256sum <"$w/data" | cut -d' ' -f1)" = "$h" ] || { echo "Atelier download SHA256 mismatch" >&2; exit 1; }
+  mv -f "$w/data" "$a"
+fi
+[ -f "$a" ] && [ ! -L "$a" ] && [ "$(sha256sum <"$a" | cut -d' ' -f1)" = "$h" ] || { echo "Atelier cache SHA256 mismatch: $a" >&2; exit 1; }
+tar -xzf "$a" -C "$w"
+n=$(PATH="$search" /bin/sh "$w/ensure-node.sh" "$d")
+"$n" "$w/start.cjs" "$h" "$source"
+)
+```
+
+Windows 本机用 PowerShell。
+
+```powershell
+& {
+$ErrorActionPreference='Stop'
+$ProgressPreference='SilentlyContinue'
+$oldEncoding=[Console]::OutputEncoding
+$oldOpts=$env:NODE_OPTIONS
+$oldPath=$env:NODE_PATH
+$h='861f3179309aca91c7e9ba6a1d51436e69a478cd8a03f63501f61d2937b30667'
+$url='https://raw.githubusercontent.com/sunjay-lee/Atelier/e9d7582bdda0f7b590bd972db40bb3c613e84b30/releases/v0.7.0/Atelier-Runtime-0.7.0.tar.gz'
+$d=Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'Atelier\0.7.0'
+$nonce=[Guid]::NewGuid().ToString('N')
+try { $w=[IO.Directory]::CreateDirectory((Join-Path $d $nonce)).FullName }
+catch {
+  $d=Join-Path ([IO.Path]::GetTempPath()) 'Atelier\0.7.0'
+  $w=[IO.Directory]::CreateDirectory((Join-Path $d $nonce)).FullName
+}
+try {
+  [Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)
+  $env:NODE_OPTIONS=$null
+  $env:NODE_PATH=$null
+  $a=Join-Path $d "$h.tar.gz"
+  $source='cache'
+  if (!(Test-Path -LiteralPath $a)) {
+    if ($env:ATELIER_OFFLINE -eq '1') { throw 'Atelier offline: runtime cache missing' }
+    $source='download'
+    $tmp=Join-Path $w 'data'
+    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $tmp -MaximumRedirection 0 -TimeoutSec 90
+    if ((Get-FileHash -LiteralPath $tmp -Algorithm SHA256).Hash -ne $h) { throw 'Atelier download SHA256 mismatch' }
+    try { [IO.File]::Move($tmp,$a) } catch { if (![IO.File]::Exists($a)) { throw } }
+  }
+  if ((Get-FileHash -LiteralPath $a -Algorithm SHA256).Hash -ne $h) { throw "Atelier cache SHA256 mismatch: $a" }
+  & "$env:SystemRoot\System32\tar.exe" -xzf $a -C $w
+  if ($LASTEXITCODE) { throw 'Atelier unpack failed' }
+  $n=$null
+  foreach ($base in @($env:ProgramFiles,${env:ProgramFiles(x86)})) {
+    if (!$base -or $env:ATELIER_PORTABLE_NODE -eq '1') { continue }
+    $path=Join-Path $base 'nodejs\node.exe'
+    if (![IO.File]::Exists($path)) { continue }
+    $item=Get-Item -LiteralPath $path
+    if (($item.Attributes -bor $item.Directory.Attributes) -band [IO.FileAttributes]::ReparsePoint) { continue }
+    & $path -e "const [a,b]=process.versions.node.split('.').map(Number);process.exit(a>18||a===18&&b>=18?0:1)"
+    if ($LASTEXITCODE -eq 0) { $n=$path; break }
+  }
+  if (!$n) { $n=& (Join-Path $w 'ensure-node.ps1') $d }
+  & $n (Join-Path $w 'start.cjs') $h $source
+  if ($LASTEXITCODE) { throw 'Atelier verification failed' }
+} finally {
+  $env:NODE_OPTIONS=$oldOpts
+  $env:NODE_PATH=$oldPath
+  [Console]::OutputEncoding=$oldEncoding
+  [IO.Directory]::Delete($w,$true)
+}
+}
+```
+
+<!-- atelier-bootstrap -->
+
+严格蒙版修改时保留实际 `mask.png` 与 `report.json`，核对 runtime、baseReferenceId、saved.mask、audit.protected 和 audit.outside。禁止用估算的外接椭圆替代用户标注。
 
 ## 从用户现在需要的帮助开始
 
